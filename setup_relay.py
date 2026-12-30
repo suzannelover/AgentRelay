@@ -54,7 +54,7 @@ def put(p, data):
         p.unlink(missing_ok=True)
         return
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_name(".relay-" + uuid.uuid4().hex)
+    tmp = p.with_name(".ar-" + uuid.uuid4().hex[:12])
     try:
         with tmp.open("xb") as stream:
             stream.write(data)
@@ -190,7 +190,7 @@ def install(home, upgrade=False, rule=True):
     before, after, added = plan(home, upgrade, rule)
     for name in ("inbox", "reports"):
         checked(home, PLUGIN + "/" + name).mkdir(parents=True, exist_ok=True)
-    vault = checked(home, STATE + "/backup-" + uuid.uuid4().hex)
+    vault = checked(home, STATE + "/backup-" + uuid.uuid4().hex[:12])
     vault.mkdir(parents=True)
     for key, data in before.items():
         if data is not None:
