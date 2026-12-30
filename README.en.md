@@ -1,18 +1,59 @@
 # AgentRelay v2.3.1
 
-[Download Windows ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [简体中文](README.md) · [Quick start](#quick-start) · [Task record template](examples/task-record.md)
+**Codex leads. DeepSeek runs the tasks. Hit your limit? Keep working in DSH and come back without starting over.**
 
-**Delegate from Codex, take over in DeepSeek Harness (DSH), and bring the latest decisions back to Codex.**
+[Download Windows ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [Quick start](#quick-start) · [How handoff works](#how-handoff-works) · [简体中文](README.md)
 
-Suppose Codex hands a test to DSH. Halfway through, you cancel plan A in DSH, switch to plan B, and ask for one more check. The next morning you tell Codex to pick up where you left off. AgentRelay helps Codex recover that change of direction before it resumes work.
+If you rely on **Codex to lead a project** and regularly use **DeepSeek Harness (DSH)**, you may know this trade-off.
 
-| Goal | Entry point |
+On ChatGPT Plus, you can hit your five-hour Codex limit halfway through a test run. You could move the whole project to DSH, but you still want Codex to weigh design decisions and review the result.
+
+Keep both windows open and you become the messenger. First you explain the plan to DSH. Later you tell Codex what changed, why it changed and where the results went. Miss one decision and the next review can send you back to square one.
+
+**AgentRelay pairs the two workspaces for one project.** Plan the work and agree on acceptance criteria in Codex. Once you approve a task, it appears as a conversation in the right DSH project. Step in whenever you want. When you return to Codex, it can catch up on the authorized conversation, check the artifacts and take the lead again.
+
+## One task, two switches, no second briefing
+
+Imagine you are shipping a CSV order importer. Importing the same file twice should never duplicate an order or lose a legitimate one.
+
+**1. Set the direction in Codex and delegate the batch tests**
+
+> Define the release criteria. Have DSH run the existing import samples and save the failures and output files. I want you to review the results before we ship.
+
+After you approve the scope, Codex creates `Codex · order-import` in the paired DSH project. You can reserve more of your Codex usage for design decisions, investigating failures and final review.
+
+**2. Steer the work directly in DSH**
+
+You notice DSH is about to flag duplicates by phone number. Open that conversation and step in.
+
+> Hold on. One customer can place two orders. Match on order ID and add a case with two different orders from the same phone number.
+
+You can correct the approach without routing a message through Codex. Even a decision that only appears in chat can come back with the next sync.
+
+**3. Hit your Codex limit? Keep leading the work in DSH**
+
+> Keep the new rule. List the failing samples separately. Import the same file twice and record how many orders each pass adds.
+
+The original task, samples and discussion are already in that workspace and conversation. You can keep investigating, change direction or request another check without waiting for Codex to become available.
+
+**4. Return to Codex for the release decision**
+
+> Pick up order-import. Check what we changed in DSH, verify the results and tell me what's still blocking release.
+
+Codex reads the last handoff brief and the new conversation and progress entries, then checks the samples and output files. The review now asks **whether both orders from the same phone number survived and whether the second import added any duplicates**. The decision you made mid-run becomes part of the review without you having to reconstruct the chat.
+
+## What you save
+
+| What gets expensive | How AgentRelay helps |
 | --- | --- |
-| Steer a running task or take over in DSH | [Desktop dispatch](agent-pair/references/desktop.md) by default. Open `Codex · <task-id>` in the paired project |
-| Catch up on decisions and progress in the same conversation | [On-demand incremental sync](agent-pair/references/handoff.md) with a review checkpoint |
-| Explicitly run in the background or resume a task that has not moved to Desktop | [Headless mode](agent-pair/references/headless.md) using the CLI bundled with Desktop |
+| **Codex usage** | Hand batch tests, log analysis and well-defined edits to DSH. Keep design decisions and quality review in Codex. |
+| **Time spent waiting** | The task opens in a native DSH conversation. Watch, steer or take over at any time, even before you hit a limit. |
+| **Repeated explanations** | Sync each task from the last reviewed position. A new Codex conversation can pick up the brief saved in the project. |
+| **Rework after a decision changes** | Check the latest discussion against the task record and actual files. Pause when the evidence conflicts or another writer may still be active. |
 
-Either client can initiate pairing. Automated dispatch runs **Codex → DSH**. You decide which client leads each phase. The skill name remains [`$agent-pair`](agent-pair/SKILL.md). The registration format stays at v2 and the desktop protocol at v2.2.
+**Keep your existing tools.** Use the Codex and DSH clients you already have and the DeepSeek account signed in to DSH. AgentRelay needs no separate API key, server, database or third chat interface. Conversation sync runs on demand at handoff and when you resume. Unrelated projects stay quiet.
+
+> You decide when to switch. Each account meters its own usage. DSH tasks may consume credits and savings depend on how you divide the work. Sync covers authorized, linked task conversations and records. It does not merge all chats or mirror your code.
 
 ## Quick start
 
@@ -73,23 +114,33 @@ After approval, the plugin creates a regular conversation in the registered DSH 
 
 ## How handoff works
 
+| Goal | Entry point |
+| --- | --- |
+| Steer a running task or take over in DSH | [Desktop dispatch](agent-pair/references/desktop.md) by default. Open `Codex · <task-id>` in the paired project |
+| Catch up on decisions and progress in the same conversation | [On-demand incremental sync](agent-pair/references/handoff.md) with a review checkpoint |
+| Explicitly run in the background or resume a task that has not moved to Desktop | [Headless mode](agent-pair/references/headless.md) using the CLI bundled with Desktop |
+
+Either client can initiate pairing. Automated dispatch runs **Codex → DSH**. You decide which client leads each phase. The skill name remains [`$agent-pair`](agent-pair/SKILL.md). The registration format stays at v2 and the desktop protocol at v2.2.
+
 ```mermaid
 sequenceDiagram
     actor U as User
     participant C as Codex
     participant D as DSH desktop project
     participant R as Local history and task record
-    U->>C: Approve dispatch and follow-up scope
-    C->>D: Create a task conversation in the paired project
-    U->>D: Cancel A in flight and switch to B
-    D->>R: Save messages, progress and artifact paths
-    U->>D: Request another check in the same conversation
-    D->>R: Update history and task record
-    U->>C: Resume yesterday's test
-    C->>R: Read unreviewed changes for this task
-    R-->>C: New messages, status and record changes
-    C->>C: Verify artifacts and save brief and cursor
-    C-->>U: Report current decision, evidence and next step
+    U->>C: Agree on release criteria and approve the task
+    C->>D: Open order-import and delegate batch tests
+    U->>D: Switch to order ID for duplicate detection
+    D->>R: Save the decision and test progress
+    Note over U,D: Codex limit reached. Continue in DSH.
+    U->>D: Import the same file twice
+    D->>R: Update conversation, task record and results
+    Note over U,C: Codex available again. Return for review.
+    U->>C: Resume order-import and check release criteria
+    C->>R: Read changes since the last review
+    R-->>C: New messages, progress and output paths
+    C->>C: Check artifacts against the new rule and save a brief
+    C-->>U: Report verified results and remaining blockers
 ```
 
 **Desktop dispatch.** A local plugin receives approved tasks through files without opening a network port. Each new task gets a regular desktop conversation using the signed-in DeepSeek account. The plugin submits only the initial message. You continue directly in DSH. The original dispatch receipt covers only that first turn.
