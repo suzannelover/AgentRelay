@@ -2,6 +2,11 @@
 
 **Codex leads. DeepSeek runs the tasks. Hit your limit? Keep working in DSH and come back without starting over.**
 
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/relay-en-mobile.svg">
+  <img src="assets/relay-en.svg" width="100%" alt="Codex delegates batch tests to DSH. Steer the task or take over when Codex hits its limit. Return to Codex to sync decisions and review results.">
+</picture>
+
 [Download Windows ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [Quick start](#quick-start) · [How handoff works](#how-handoff-works) · [简体中文](README.md)
 
 If you rely on **Codex to lead a project** and regularly use **DeepSeek Harness (DSH)**, you may know this trade-off.

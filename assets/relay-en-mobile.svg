@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="748" viewBox="0 0 600 748" role="img" aria-labelledby="title description" xml:lang="en">
+<title id="title">Codex leads, DSH runs the tests, and you can step in anytime</title>
+<desc id="description">Codex sets review criteria and delegates approved tests to DSH. You can take over in the same conversation and request matching by order ID. When usage resets, Codex can sync that decision and the results before reviewing.</desc>
+<defs>
+<linearGradient id="sky">
+<stop stop-color="#eaf1ff"/>
+<stop offset=".52" stop-color="#f6f9ff"/>
+<stop offset="1" stop-color="#e3f8f4"/>
+</linearGradient>
+<pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+<circle cx="3" cy="3" r="1.1" fill="#6887a7" opacity=".19"/>
+</pattern>
+</defs>
+<rect x="0" y="0" width="600" height="748" rx="28" fill="url(#sky)" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="600" height="748" rx="28" fill="url(#dots)" stroke="none" stroke-width="2"/>
+<g font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<g transform="translate(22 21)">
+<rect x="0" y="5" width="556" height="182" rx="24" fill="#dae5ef" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="556" height="182" rx="24" fill="#ffffff" stroke="#c9d8fa" stroke-width="2"/>
+<rect x="26" y="24" width="56" height="56" rx="16" fill="#2457df" stroke="none" stroke-width="2"/>
+<path d="M41 41l12 11-12 11 M56 64h13" stroke="#fff" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="65" font-size="40" fill="#112749" font-weight="700" text-anchor="start">Codex</text>
+<rect x="422" y="30" width="105" height="43" rx="21" fill="#eaf0ff" stroke="none" stroke-width="2"/>
+<text x="474" y="60" font-size="24" fill="#2457df" font-weight="700" text-anchor="middle">Lead</text>
+<text x="30" y="120" font-size="30" fill="#112749" font-weight="600" text-anchor="start">Plan and set review criteria</text>
+<text x="30" y="161" font-size="30" fill="#2457df" font-weight="700" text-anchor="start">Review by order ID</text>
+</g>
+<path d="M58 231v66m-13-14 13 14 13-14" stroke="#2457df" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="88" y="274" font-size="30" fill="#2457df" font-weight="700" text-anchor="start">Delegate</text>
+<path d="M300 297v-66m-13 14 13-14 13 14" stroke="#007965" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="330" y="274" font-size="28" fill="#007965" font-weight="700" text-anchor="start">Sync on return</text>
+<g transform="translate(22 323)">
+<rect x="0" y="5" width="556" height="182" rx="24" fill="#dae5ef" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="556" height="182" rx="24" fill="#ffffff" stroke="#b5e1d7" stroke-width="2"/>
+<rect x="26" y="24" width="56" height="56" rx="16" fill="#007965" stroke="none" stroke-width="2"/>
+<path d="M54 34L71 44 54 54 37 44Z M37 53l17 10 17-10 M37 62l17 10 17-10" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="65" font-size="40" fill="#112749" font-weight="700" text-anchor="start">DSH</text>
+<rect x="422" y="30" width="105" height="43" rx="21" fill="#dcf7f0" stroke="none" stroke-width="2"/>
+<text x="474" y="60" font-size="24" fill="#007965" font-weight="700" text-anchor="middle">Run</text>
+<text x="30" y="120" font-size="30" fill="#112749" font-weight="600" text-anchor="start">Run tests in the project chat</text>
+<text x="30" y="161" font-size="30" fill="#007965" font-weight="700" text-anchor="start">You: Match by order ID</text>
+</g>
+<path d="M0 531H600V720Q600 748 572 748H28Q0 748 0 720Z" fill="#102442"/>
+<g transform="translate(44 552) scale(.8)">
+<path d="M1 19h43v25H1Z M49 27v9" stroke="#ffcb66" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="7" y="25" width="7" height="13" rx="2" fill="#ffcb66" stroke="none" stroke-width="2"/>
+</g>
+<text x="101" y="585" font-size="24" fill="#ffcb66" font-weight="700" text-anchor="start">Codex limit hit</text>
+<text x="348" y="585" font-size="23" fill="#f3f7ff" font-weight="600" text-anchor="start">Tests keep running</text>
+<g transform="translate(44 616) scale(.8)">
+<path d="M7 10h39v29H25L12 50V39H7Z M18 22l6 5-6 5 M29 32h7" stroke="#64ebcb" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="101" y="649" font-size="24" fill="#64ebcb" font-weight="700" text-anchor="start">Take over in DSH</text>
+<text x="348" y="649" font-size="23" fill="#f3f7ff" font-weight="600" text-anchor="start">Steer mid-task</text>
+<g transform="translate(44 680) scale(.8)">
+<path d="M6 26a20 20 0 1 1 5 18 M5 13v14h14 M20 30l6 6 11-13" stroke="#9fbaff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="101" y="713" font-size="24" fill="#9fbaff" font-weight="700" text-anchor="start">Usage resets</text>
+<text x="348" y="713" font-size="23" fill="#f3f7ff" font-weight="600" text-anchor="start">Review in Codex</text>
+</g>
+</svg>

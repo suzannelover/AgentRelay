@@ -2,6 +2,11 @@
 
 **让 Codex 把关，让 DeepSeek 干活。额度用完，随时接力。切回 Codex，不用从头解释。**
 
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/relay-zh-mobile.svg">
+  <img src="assets/relay-zh.svg" width="100%" alt="Codex 负责方案与验收，DSH 执行批量测试。你可以直接插话，额度用完就在 DSH 继续，恢复后让 Codex 同步决定并核对结果。">
+</picture>
+
 [下载 Windows 版 ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [快速开始](#快速开始) · [如何交接](#如何交接) · [English](README.en.md)
 
 如果你平时用 **Codex 主导项目**，也经常打开 **DeepSeek Harness（DSH）**，你可能遇到过这样的两难。
