@@ -47,6 +47,8 @@ class Plugin(unittest.TestCase):
                     time.sleep(.05)
                 with patch.object(d, "HOME", box), patch.object(d.v, "desktop", return_value={"version":"mock"}), \
                      patch.dict(os.environ, {"DSH_HOME":""}), patch("builtins.print"):
+                    # Verify the actual ready marker and live PID created by the isolated host.
+                    relay.plugin_running(home)
                     self.assertEqual(d.publish(args), 0)
                 self.assertEqual(host.wait(timeout=12), 0)
                 self.assertFalse((box / "ready.json").exists())

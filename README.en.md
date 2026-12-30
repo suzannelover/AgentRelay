@@ -1,4 +1,4 @@
-# AgentRelay v2.3.1
+# AgentRelay v2.3.2
 
 **Codex leads. DeepSeek executes. Switch when you hit a limit. Pick up where you left off.**
 
@@ -10,6 +10,10 @@ AgentRelay is a lightweight Windows tool that lets OpenAI Codex delegate tasks t
 </picture>
 
 [Download Windows ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [Why AgentRelay](#why-use-agentrelay) · [Example](#one-task-two-switches-no-second-briefing) · [Quick start](#quick-start) · [How handoff works](#how-handoff-works) · [FAQ](#faq) · [Agent guide](llms.txt) · [简体中文](README.md)
+
+**Ask your local agent to set up AgentRelay** · [Setup guide](AGENTS.md) · [Capabilities and compatibility](agentrelay.json)
+
+> https://github.com/suzannelover/AgentRelay — Check whether this Windows PC is compatible. Explain any changes before installing. Once approved, install and configure AgentRelay, then run the local checks. Leave project pairing and live tasks for separate approval.
 
 ## Why we built AgentRelay
 
@@ -185,7 +189,9 @@ Give this prompt to an assistant that can read GitHub. The [agent reading guide]
 
 ## Quick start
 
-**Upgrading from v2.3** — Finish active tasks and exit DSH. Extract into a new folder, run `python -B -X utf8 setup_relay.py install --install-deps --upgrade`, then run the check in step 3. The installer migrates the previous manifest and plugin path, preserving pairings, receipts, review checkpoints and the previous rule preference. Resolve local edits to managed files before retrying. Existing projects do not need to pair again.
+For a read-only assessment before installation, use `python -B -X utf8 setup_relay.py preflight --json`. After installation, use `python -B -X utf8 setup_relay.py doctor --json`. See the [setup guide](AGENTS.md) for each result and next step.
+
+**Upgrading from v2.3 or v2.3.1** — Finish active tasks and exit DSH. Extract into a new folder, run `python -B -X utf8 setup_relay.py install --install-deps --upgrade`, then run the check in step 3. The installer migrates the previous manifest and plugin path, preserving pairings, receipts, review checkpoints and the previous rule preference. Resolve local edits to managed files before retrying. Existing projects do not need to pair again.
 
 ### 1. Install and check
 
@@ -289,7 +295,7 @@ sequenceDiagram
 
 ## Validation and other agents
 
-- Earlier live validation ran on Windows with DSH Desktop `0.3.0-rc.2`. Live testing covered desktop dispatch, switching from A to B during execution, and a follow-up in the same conversation. Offline replay of that history recovered a chat-only marker. A subsequent read returned zero new events and retained the brief. The package also includes 41 offline tests for installation, rollback, desktop delivery, worker arguments and incremental sync. The reader depends on the DSH v4 log format and Python `zstandard`. Retest after client upgrades.
+- Earlier live validation ran on Windows with DSH Desktop `0.3.0-rc.2`. Live testing covered desktop dispatch, switching from A to B during execution, and a follow-up in the same conversation. Offline replay of that history recovered a chat-only marker. A subsequent read returned zero new events and retained the brief. The package also includes 53 offline tests for setup diagnostics, installation, rollback, desktop delivery, worker arguments and incremental sync. The reader depends on the DSH v4 log format and Python `zstandard`. Retest after client upgrades.
 - **Gemini / Google Antigravity** has no built-in adapter. [Antigravity CLI](https://antigravity.google/docs/cli/headless/) can resume a conversation by ID. You can reuse the task record template manually. Automated Codex–Gemini or Gemini–DSH workflows require client-specific project mapping, dispatch, session recovery, permission handling and progress tracking. Renaming an agent will not enable these features.
 
 ## Permissions and privacy

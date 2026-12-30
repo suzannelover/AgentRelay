@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "name": "AgentRelay",
+  "version": "2.3.2",
+  "repository": "https://github.com/suzannelover/AgentRelay",
+  "guide": "AGENTS.md",
+  "skill": {
+    "name": "agent-pair",
+    "path": "agent-pair/SKILL.md"
+  },
+  "compatibility": {
+    "os": ["Windows 10","Windows 11"],
+    "python": {
+      "bits": 64,
+      "min": "3.10",
+      "max_exclusive": "3.14",
+      "dependencies": {
+        "PyYAML": "6.0.3",
+        "zstandard": "0.25.0"
+      },
+      "requirements": "requirements.txt"
+    },
+    "clients": ["OpenAI Codex","DeepSeek Harness Desktop"],
+    "same_windows_user": true,
+    "default_homes": ["~/.codex","~/.dsh"],
+    "dsh": {
+      "minimum_core": "0.3.0",
+      "tested": ["0.3.0-rc.2"],
+      "other_versions": "review_and_retest",
+      "bundled_cli_required": true,
+      "exe_override": "DSH_DESKTOP_EXE",
+      "provider": "deepseek-account",
+      "model": "deepseek-flash",
+      "session_log": "v4 zstd",
+      "plugin_protocol": 22
+    },
+    "upgrade_from": ["2.3","2.3.1"]
+  },
+  "capabilities": {
+    "dispatch": {
+      "from": "codex",
+      "to": "dsh",
+      "default_mode": "desktop",
+      "other_modes": ["headless"],
+      "approval_required": true
+    },
+    "native_session_takeover": true,
+    "steering": true,
+    "handoff": "on_demand_incremental",
+    "scope": "approved_linked_task",
+    "requires_pairing": true,
+    "pairing_protocol": 2,
+    "automatic_code_merge": false,
+    "automatic_failover": false,
+    "gemini_adapter": false,
+    "extra_api_key_required": false
+  },
+  "commands": {
+    "preflight": ["python","-B","-X","utf8","setup_relay.py","preflight","--json"],
+    "install": ["python","-B","-X","utf8","setup_relay.py","install"],
+    "upgrade": ["python","-B","-X","utf8","setup_relay.py","install","--upgrade"],
+    "doctor": ["python","-B","-X","utf8","setup_relay.py","doctor","--json"],
+    "pair_status": ["python","-B","-X","utf8","agent-pair/scripts/worker.py","status","--shared","<absolute_shared_directory>"],
+    "uninstall": ["python","-B","-X","utf8","setup_relay.py","uninstall"]
+  },
+  "install": {
+    "requires_approval": true,
+    "requires_dsh_closed": true,
+    "optional_flags": {
+      "--no-rule": "Omit the global Codex rule. Use the same flag in preflight.",
+      "--install-deps": "Allow pip to install missing dependencies from requirements.txt."
+    },
+    "writes": ["~/.codex/skills/agent-pair","~/.dsh/skills/agent-pair","~/.codex/agent-pair-desktop","~/.dsh/profiles/desktop/cordis.patch.yml","~/.codex/agent-relay-install/v2.3"],
+    "optional_write": "~/.codex/AGENTS.md",
+    "changes_project_registration": false,
+    "starts_client": false,
+    "tests_model": false
+  },
+  "diagnostics": {
+    "commands": ["preflight","doctor"],
+    "schema_version": 1,
+    "read_only": true,
+    "exit_codes": {
+      "0": "local checks passed, review warnings",
+      "1": "check failed or prerequisite missing",
+      "2": "invalid command line"
+    },
+    "check_status": ["pass","warn","fail"],
+    "states": {
+      "ready_to_install": "review_install",
+      "ready_to_upgrade": "review_upgrade",
+      "installed": "run_doctor",
+      "local_ready": "check_pairing",
+      "needs_dependencies": "review_dependencies",
+      "not_installed": "run_preflight",
+      "conflict": "inspect_files",
+      "plugin_not_ready": "check_plugin",
+      "blocked": ["check_platform","check_homes","check_clients","check_python","inspect_environment"]
+    },
+    "success_states": ["ready_to_install","ready_to_upgrade","installed","local_ready"],
+    "not_verified": ["codex_login","dsh_login","model_access","project_pairing","live_dispatch"]
+  }
+}

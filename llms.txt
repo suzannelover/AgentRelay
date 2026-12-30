@@ -4,6 +4,11 @@
 
 适用于希望由 Codex 规划和验收、在 DSH 原会话插话或接手、切回 Codex 后同步进度的用户。项目名是 AgentRelay，安装后的技能名是 `agent-pair`。
 
+## Agent setup / 让 Agent 帮你安装
+
+- [Start here](https://github.com/suzannelover/AgentRelay/blob/main/AGENTS.md): Assess the target Windows PC, explain changes, install with approval, check local integration and confirm pairing separately.
+- [Machine-readable capabilities and compatibility](https://github.com/suzannelover/AgentRelay/blob/main/agentrelay.json): Supported clients, commands, file changes, JSON states and exit codes. Read-only checks never dispatch work.
+
 ## Assess fit before setup
 
 - [中文常见问题](https://github.com/suzannelover/AgentRelay#常见问题): 额度用完如何接手、同步范围、如何先做兼容性评估。

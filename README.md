@@ -1,4 +1,4 @@
-# AgentRelay v2.3.1
+# AgentRelay v2.3.2
 
 **让 Codex 把关，让 DeepSeek 干活。额度用完，随时接力。切回 Codex，无需从头解释。**
 
@@ -10,6 +10,10 @@ AgentRelay 是一款 Windows 上的轻量协作工具，让 OpenAI Codex 把任�
 </picture>
 
 [下载 Windows 版 ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [核心价值](#为什么使用-agentrelay) · [使用示例](#一次订单测试两个窗口接力) · [快速开始](#快速开始) · [如何交接](#如何交接) · [常见问题](#常见问题) · [Agent 索引](llms.txt) · [English](README.en.md)
+
+**让本机 Agent 帮你安装** · [安装指南](AGENTS.md) · [能力与兼容性清单](agentrelay.json)
+
+> https://github.com/suzannelover/AgentRelay 请先检查这台电脑能否使用 AgentRelay，说明会改哪些文件。经我确认后安装、配置并自检。项目配对和真实任务另行确认。
 
 ## 为什么开发 AgentRelay？
 
@@ -187,7 +191,9 @@ Codex 先读上次的交接摘要和之后新增的对话、进度，再检查�
 
 ## 快速开始
 
-**从 v2.3 升级**　等任务结束并退出 DSH，解压到新目录，运行 `python -B -X utf8 setup_relay.py install --install-deps --upgrade`，然后按下文第 3 步自检。官方安装器会迁移旧清单和插件路径，沿用配对、回执、交接进度和原有的规则选项。遇到手动修改过的受管文件时先核对差异。已有项目不用重新配对。
+安装前可运行 `python -B -X utf8 setup_relay.py preflight --json` 只读预检，安装后用 `python -B -X utf8 setup_relay.py doctor --json` 自检。每种结果和处理方法见[安装指南](AGENTS.md)。
+
+**从 v2.3 或 v2.3.1 升级**　等任务结束并退出 DSH，解压到新目录，运行 `python -B -X utf8 setup_relay.py install --install-deps --upgrade`，然后按下文第 3 步自检。官方安装器会迁移旧清单和插件路径，沿用配对、回执、交接进度和原有的规则选项。遇到手动修改过的受管文件时先核对差异。已有项目不用重新配对。
 
 ### 1. 安装与自检
 
@@ -291,7 +297,7 @@ sequenceDiagram
 
 ## 验证范围与其他 Agent
 
-- **实测范围**　此前在 Windows、DSH Desktop `0.3.0-rc.2` 上验证了真实桌面交办、运行中从 A 改到 B 和原会话续办。增量同步使用这段真实历史离线回放，读到了只出现在聊天里的校验信息。再次读取时新增事件为零，交接摘要保留。发布包另含 41 项离线测试，覆盖安装、回滚、桌面投递、后台启动参数和增量读取。读取器依赖 DSH v4 日志格式和 Python `zstandard`，客户端升级后需要复测。
+- **实测范围**　此前在 Windows、DSH Desktop `0.3.0-rc.2` 上验证了真实桌面交办、运行中从 A 改到 B 和原会话续办。增量同步使用这段真实历史离线回放，读到了只出现在聊天里的校验信息。再次读取时新增事件为零，交接摘要保留。发布包另含 53 项离线测试，覆盖环境预检、自检、安装、回滚、桌面投递、后台启动参数和增量读取。读取器依赖 DSH v4 日志格式和 Python `zstandard`，客户端升级后需要复测。
 - **Gemini / Google Antigravity** 暂无内置适配。[Antigravity CLI](https://antigravity.google/docs/cli/headless/) 提供按会话编号续办的接口。可以手动沿用任务记录模板。要实现 Codex 与 Gemini、Gemini 与 DSH 的自动协作，需要适配具体客户端的项目定位、任务启动、会话恢复、权限和进度读取。仅更改 Agent 名称无法启用这些功能。
 
 ## 权限与隐私

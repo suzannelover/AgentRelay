@@ -64,11 +64,11 @@ if (!$app -or !(Test-Path -LiteralPath $app)) { throw 'Desktop executable missin
 @{app=$app;version=(Get-Item -LiteralPath $app).VersionInfo.FileVersion} | ConvertTo-Json -Compress
 """
     info = json.loads(subprocess.check_output([str(ps), '-NoProfile','-NonInteractive','-Command',code],
-                                              encoding='utf-8', timeout=15))
+                                              encoding='utf-8', stderr=subprocess.PIPE, timeout=15))
     app = Path(info['app']).resolve(strict=True)
-    check(app.name == 'DeepSeek Harness.exe', 'Unexpected desktop application')
+    check(app.is_file() and app.name == 'DeepSeek Harness.exe', 'Unexpected desktop application')
     cli = (app.parent / 'resources/runtime/cli/bin/dsh.cmd').resolve(strict=True)
-    check(cli.is_relative_to(app.parent), 'CLI outside Desktop')
+    check(cli.is_file() and cli.is_relative_to(app.parent), 'CLI missing or outside Desktop')
     ver = re.match(r'^(\d+)\.(\d+)\.(\d+)', info['version'])
     check(ver and tuple(map(int, ver.groups())) >= (0,3,0), 'Requires DSH Desktop 0.3 or later')
     return dict(cli=str(cli), version=info['version'], provider='deepseek-account', model='deepseek-flash')

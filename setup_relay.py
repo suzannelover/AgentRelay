@@ -1,11 +1,15 @@
 """AgentRelay installer. Only fixed files under the current user's home are managed."""
 import argparse
 from hashlib import sha256
+import importlib
+import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
+import time
 import uuid
 
 ROOT = Path(__file__).resolve().parent
@@ -215,15 +219,17 @@ def verify(home):
     return meta
 
 
-def install(home, upgrade=False, rule=True):
+def prepare_install(home, upgrade=False, rule=True):
+    """Build the same write plan for inspection and installation, without writing."""
     marker = checked(home, META)
     snapshot, baseline = {}, {}
     if marker.exists():
         previous = manifest(home)
         if previous.get("version") == VERSION:
             verify(home)
-            print("Already installed. Files verified. Uninstall first to change rule options.")
-            return
+            return None
+        check(previous.get("version", "2.3") in ("2.3", "2.3.1"),
+              "Unrecognized installation version. Inspect before changing files.")
         check(upgrade, "Previous installation found. Close Desktop and use install --upgrade.")
         # Compute removal in memory. Commit the entire switch once, including the new ledger.
         snapshot, baseline = restore_plan(home)
@@ -233,6 +239,18 @@ def install(home, upgrade=False, rule=True):
         for k in after.keys() - snapshot.keys():
             if k not in (PATCH, RULES):
                 check(before[k] is None, "New path already in use: " + k)
+    for name in ("inbox", "reports"):
+        folder = checked(home, PLUGIN + "/" + name)
+        check(not folder.exists() or folder.is_dir(), "Desktop directory conflict")
+    return before, after, added, replaced, baseline, snapshot
+
+
+def install(home, upgrade=False, rule=True):
+    prepared = prepare_install(home, upgrade, rule)
+    if prepared is None:
+        print("Already installed. Files verified. Uninstall first to change rule options.")
+        return
+    before, after, added, replaced, baseline, snapshot = prepared
     for name in ("inbox", "reports"):
         checked(home, PLUGIN + "/" + name).mkdir(parents=True, exist_ok=True)
     vault = checked(home, STATE + "/backup-" + uuid.uuid4().hex[:12])
@@ -297,19 +315,196 @@ def uninstall(home):
     print("Uninstalled. Backups, task data and unrelated settings preserved.")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", action="version", version=VERSION)
-    parser.add_argument("command", choices=["install", "doctor", "uninstall"])
-    parser.add_argument("--upgrade", action="store_true", help="Migrate the previous installation or back up unmanaged files")
-    parser.add_argument("--no-rule", action="store_true", help="Leave global Codex instructions unchanged")
-    parser.add_argument("--install-deps", action="store_true", help="Use pip if a required import is missing")
-    a = parser.parse_args()
-    check(os.name == "nt" and sys.version_info >= (3, 10), "Requires Windows and Python 3.10+")
-    home = Path.home().resolve()
+TESTED_DESKTOP = "0.3.0-rc.2"
+
+
+def windows_supported():
+    if os.name != "nt":
+        return False
+    release = sys.getwindowsversion()
+    return release.major == 10 and release.product_type == 1
+
+
+def default_homes(home):
     for key, default in (("CODEX_HOME", ".codex"), ("DSH_HOME", ".dsh")):
         check(not os.getenv(key) or Path(os.environ[key]).resolve() == home / default,
               key + " must use the default home for this release")
+
+
+def plugin_running(home):
+    """Check local readiness only. Never start a client or read a conversation."""
+    import desktop
+    receipt = checked(home, PLUGIN + "/ready.json")
+    check(desktop.HOME == receipt.parent and receipt.is_file(), "Plugin not ready")
+    ready = desktop.connected()
+    pid, timestamp = ready["pid"], ready["time"]
+    check(type(pid) is int and 0 < pid < 2**31 and type(timestamp) is int
+          and 0 < timestamp <= int(time.time() * 1000)
+          and uuid.UUID(ready["boot"]).version == 4,
+          "Invalid plugin receipt")
+    # Reject a PID reused by another process after the marker was written.
+    ps = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+    probe = ("$ErrorActionPreference='Stop';$p=Get-Process -Id " + str(pid) + ";"
+             "$start=([DateTimeOffset]$p.StartTime).ToUnixTimeMilliseconds();"
+             "if(!$start -or $start -gt " + str(timestamp) + "){exit 1}")
+    result = subprocess.run([str(ps), "-NoProfile", "-NonInteractive", "-Command", probe],
+                            capture_output=True, timeout=15)
+    check(result.returncode == 0 and ready == desktop.connected(), "Stale plugin receipt")
+
+
+def diagnostics(home, command, rule=True):
+    report = dict(schema_version=1, version=VERSION, command=command, checks=[],
+                  installation="unknown", resume_rule="unknown", live_access="not_tested",
+                  pairing="not_checked")
+
+    def record(key, status="pass", hint="", **facts):
+        report["checks"].append(dict(id=key, status=status, hint=hint, **facts))
+
+    def finish(state, action, ok=False):
+        report.update(state=state, next_action=action, ok=ok,
+                      review_required=any(c["status"] == "warn" for c in report["checks"]))
+        return report
+
+    def failed():
+        return any(c["status"] == "fail" for c in report["checks"])
+
+    # Do not echo exception strings, user paths, environment contents or receipts.
+    try:
+        if not windows_supported():
+            record("windows", "fail", "Use Windows 10 or 11.")
+        else:
+            record("windows")
+        py = ".".join(map(str, sys.version_info[:3]))
+        if (3, 10) <= sys.version_info[:2] <= (3, 13) and sys.maxsize > 2**32:
+            record("python", version=py)
+        else:
+            record("python", "fail", "Select a 64-bit Python 3.10 through 3.13.", version=py)
+        if failed():
+            return finish("blocked", "check_platform")
+        default_homes(home)
+        record("homes")
+    except (OSError, ValueError, RuntimeError):
+        record("homes", "fail", "Use the default Codex and DSH user directories.")
+        return finish("blocked", "check_homes")
+
+    try:
+        for key, folder, hint in (
+            ("codex_profile", ".codex", "Initialize Codex under this Windows user first."),
+            ("dsh_profile", ".dsh/profiles/desktop", "Initialize DSH Desktop and sign in first."),
+        ):
+            if checked(home, folder).is_dir():
+                record(key)
+            else:
+                record(key, "fail", hint)
+        if (home / ".codex/AGENTS.override.md").is_file():
+            record("rule_precedence", "warn", "Check whether AGENTS.override.md shadows the resume rule.")
+    except (OSError, ValueError, RuntimeError):
+        record("profiles", "fail", "Check permissions and redirected profile paths.")
+    try:
+        info = worker.desktop()
+        version = info["version"]
+        check(re.fullmatch(r"\d+\.\d+\.\d+[\w.+-]{0,40}", version), "Bad version")
+        if version == TESTED_DESKTOP:
+            record("desktop", version=version)
+        else:
+            record("desktop", "warn", "Retest this version before using it for real work.", version=version)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        record("desktop", "fail", "Check DSH Desktop >=0.3.0, its bundled CLI and DSH_DESKTOP_EXE.")
+    if failed():
+        return finish("blocked", "check_clients")
+
+    for module, package, pinned in (("yaml", "PyYAML", "6.0.3"), ("zstandard", "zstandard", "0.25.0")):
+        try:
+            installed = importlib.import_module(module).__version__
+            if installed == pinned:
+                record(package, version=pinned)
+            else:
+                record(package, "warn", "Review dependency version against requirements.txt.", expected=pinned)
+        except (ImportError, OSError, AttributeError):
+            record(package, "fail", "Check this interpreter and the pinned binary wheels.")
+    if failed():
+        if importlib.util.find_spec("pip") is None:
+            record("pip", "fail", "Select an interpreter with pip.")
+            return finish("blocked", "check_python")
+        return finish("needs_dependencies", "review_dependencies")
+
+    try:
+        exists = checked(home, META).is_file()
+        if exists:
+            meta = manifest(home)
+            report["installation"] = "current" if meta.get("version") == VERSION else "previous"
+        else:
+            report["installation"] = "absent"
+        if report["installation"] == "current":
+            verify(home)
+            report["resume_rule"] = "installed" if RULES in meta["blocks"] else "skipped"
+            record("managed_files")
+        else:
+            # Only an existing ledger can select the migration path automatically.
+            # Do not evaluate unmanaged conflicts with --upgrade.
+            prepared = prepare_install(home, upgrade=exists, rule=rule)
+            report["planned_resume_rule"] = RULES in prepared[1]
+            record("install_plan")
+            action = "review_upgrade" if exists else "review_install"
+            if command == "doctor":
+                record("managed_files", "fail", "Run preflight before installing this release.")
+                return finish("not_installed", "run_preflight")
+            return finish("ready_to_upgrade" if exists else "ready_to_install", action, True)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError, IndexError):
+        record("managed_files", "fail", "Inspect the ledger, skill files, patch and rule markers. Preserve local edits.")
+        return finish("conflict", "inspect_files")
+    if command == "preflight":
+        return finish("installed", "run_doctor", True)
+    try:
+        plugin_running(home)
+        record("desktop_plugin")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
+        record("desktop_plugin", "fail", "Check plugin registration. When idle, reopen DSH Desktop and retry doctor.")
+        return finish("plugin_not_ready", "check_plugin")
+    return finish("local_ready", "check_pairing", True)
+
+
+def show_report(report, as_json):
+    if as_json:
+        print(json.dumps(report, ensure_ascii=True, separators=(",", ":")))
+    else:
+        print("AgentRelay", report["version"], report["command"])
+        for item in report["checks"]:
+            print(item["status"].upper(), item["id"], item.get("version", ""), item["hint"])
+        print("Conditional Codex rule:", report["resume_rule"])
+        print(report["state"], "-", report["next_action"])
+        print("Pairing, login and model access have not been tested.")
+    return 0 if report["ok"] else 1
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=VERSION)
+    parser.add_argument("command", choices=["preflight", "install", "doctor", "uninstall"])
+    parser.add_argument("--upgrade", action="store_true", help="Migrate an approved previous installation")
+    parser.add_argument("--no-rule", action="store_true", help="Leave global Codex instructions unchanged")
+    parser.add_argument("--install-deps", action="store_true", help="Use pip if a required import is missing")
+    parser.add_argument("--json", action="store_true", help="One JSON report for preflight or doctor")
+    a = parser.parse_args()
+    if a.command in ("preflight", "doctor"):
+        if a.install_deps or a.upgrade or (a.no_rule and a.command != "preflight"):
+            parser.error("Checks are read-only. Only preflight accepts --no-rule.")
+        try:
+            report = diagnostics(Path.home().resolve(), a.command, not a.no_rule)
+        except Exception:
+            if not a.json:
+                raise
+            report = dict(schema_version=1, version=VERSION, command=a.command, state="blocked",
+                          next_action="inspect_environment", ok=False, review_required=True,
+                          installation="unknown", resume_rule="unknown", live_access="not_tested",
+                          pairing="not_checked", checks=[dict(id="environment", status="fail",
+                          hint="Check the package and interpreter. Run the text command locally for details.")])
+        return show_report(report, a.json)
+    if a.json:
+        parser.error("--json is only available for preflight and doctor")
+    check(os.name == "nt" and sys.version_info >= (3, 10), "Requires Windows and Python 3.10+")
+    home = Path.home().resolve()
+    default_homes(home)
     if a.command == "uninstall":
         uninstall(home)
         return
@@ -317,30 +512,14 @@ def main():
           "Open DSH Desktop once and sign in before installing.")
     info = worker.desktop()
     print("AgentRelay", VERSION, "/ DSH Desktop", info["version"])
-    if info["version"] != "0.3.0-rc.2":
-        print("Warning: desktop integration tested on 0.3.0-rc.2. Recheck compatibility.")
+    if info["version"] != TESTED_DESKTOP:
+        print("Warning: desktop integration tested on " + TESTED_DESKTOP + ". Recheck compatibility.")
     dependencies(a.install_deps)
-    if a.command == "install":
-        install(home, a.upgrade, not a.no_rule)
-        return
-    meta = verify(home)
-    print("OK: both skills, local desktop plugin, profile, Python dependencies.")
-    print("Conditional Codex rule:", "installed" if RULES in meta["blocks"] else "skipped")
-    if (home / ".codex/AGENTS.override.md").is_file():
-        print("Check AGENTS.override.md for precedence over AGENTS.md.")
-    import desktop
-    check((home / PLUGIN / "ready.json").is_file(), "Plugin not ready. Open or restart DSH Desktop.")
-    ready = desktop.connected()
-    pid = int(ready["pid"])
-    ps = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
-    check(subprocess.run([str(ps), "-NoProfile", "-NonInteractive", "-Command",
-                          "if(!(Get-Process -Id " + str(pid) + " -ErrorAction SilentlyContinue)){exit 1}"]).returncode == 0,
-          "Stale plugin receipt. Check DSH Desktop.")
-    print("OK: plugin ready marker and process found. Login and model access require a separate live test.")
+    install(home, a.upgrade, not a.no_rule)
 
 
 if __name__ == "__main__":
     try:
-        main()
+        sys.exit(main())
     except (OSError, ValueError, TypeError, KeyError, ImportError, subprocess.SubprocessError) as exc:
         sys.exit("AgentRelay: " + str(exc))

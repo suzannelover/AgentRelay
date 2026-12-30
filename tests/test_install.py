@@ -5,6 +5,8 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
+import uuid
 import unittest
 from unittest.mock import patch
 import yaml
@@ -119,6 +121,7 @@ class Installer(unittest.TestCase):
         # Synthetic process marker, written only inside the test home.
         ready = self.home / relay.PLUGIN / "ready.json"
         ready.write_text(json.dumps(dict(version=22, catalog=True, pid=os.getpid(),
+                            boot=str(uuid.uuid4()), time=int(time.time()*1000),
                             provider="deepseek-account", model="deepseek-flash")))
         run("doctor")
         run("uninstall")
