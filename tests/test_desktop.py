@@ -4,7 +4,7 @@ from unittest.mock import patch
 from argparse import Namespace
 from pathlib import Path
 import desktop as d
-import worker_v2 as v
+import worker as v
 
 
 class Desktop(unittest.TestCase):

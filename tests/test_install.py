@@ -29,7 +29,7 @@ class Installer(unittest.TestCase):
         relay.install(self.home)
         meta = relay.verify(self.home)
         plugin = yaml.safe_load(self.config.read_bytes())[0]["insert"][0]["name"]
-        self.assertEqual(Path(plugin), self.home / relay.PLUGIN / "desktop-v22.mjs")
+        self.assertEqual(Path(plugin), self.home / relay.PLUGIN / "desktop-plugin.mjs")
         self.assertTrue(Path(plugin).is_file())
         relay.install(self.home)
         self.assertEqual(relay.verify(self.home), meta)
@@ -52,7 +52,7 @@ class Installer(unittest.TestCase):
         self.assertRaises(ValueError, relay.install, self.home)
         self.assertEqual(self.skill.read_bytes(), b"older")
         relay.install(self.home, upgrade=True)
-        self.assertIn("v2.3", self.skill.read_text(encoding="utf8"))
+        self.assertIn("# Agent Pair", self.skill.read_text(encoding="utf8"))
         with self.config.open("ab") as f:
             f.write(b"\r\n- id: later\r\n")
         with self.rules.open("ab") as f:

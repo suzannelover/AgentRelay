@@ -1,4 +1,4 @@
-# AgentRelay v2.3
+# AgentRelay v2.3.1
 
 [Download Windows ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [简体中文](README.md) · [Quick start](#quick-start) · [Task record template](examples/task-record.md)
 
@@ -8,13 +8,15 @@ Suppose Codex hands a test to DSH. Halfway through, you cancel plan A in DSH, sw
 
 | Goal | Entry point |
 | --- | --- |
-| Steer a running task or take over in DSH | [Desktop dispatch](agent-pair/references/desktop-v22.md) by default. Open `Codex · <task-id>` in the paired project |
-| Catch up on decisions and progress in the same conversation | [On-demand incremental sync](agent-pair/references/handoff-v23.md) with a review checkpoint |
-| Explicitly run in the background or resume a task that has not moved to Desktop | [Headless mode](agent-pair/references/desktop-v2.md) using the CLI bundled with Desktop |
+| Steer a running task or take over in DSH | [Desktop dispatch](agent-pair/references/desktop.md) by default. Open `Codex · <task-id>` in the paired project |
+| Catch up on decisions and progress in the same conversation | [On-demand incremental sync](agent-pair/references/handoff.md) with a review checkpoint |
+| Explicitly run in the background or resume a task that has not moved to Desktop | [Headless mode](agent-pair/references/headless.md) using the CLI bundled with Desktop |
 
 Either client can initiate pairing. Automated dispatch runs **Codex → DSH**. You decide which client leads each phase. The skill name remains [`$agent-pair`](agent-pair/SKILL.md). The registration format stays at v2 and the desktop protocol at v2.2.
 
 ## Quick start
+
+**Upgrading from v2.3** — Finish active tasks and exit DSH. Extract into a new folder, run `python -B -X utf8 setup_relay.py install --install-deps --upgrade`, then run the check in step 3. The installer migrates the previous manifest and plugin path, preserving pairings, receipts, review checkpoints and the previous rule preference. Resolve local edits to managed files before retrying. Existing projects do not need to pair again.
 
 ### 1. Install and check
 
@@ -28,12 +30,12 @@ Use Windows 10/11, 64-bit Python 3.10–3.13 available as `python`, Codex, and D
 <summary>Install locations, upgrades, removal and troubleshooting</summary>
 
 - Both `~/.codex/skills/agent-pair` and `~/.dsh/skills/agent-pair` receive the skill. The plugin goes in `~/.codex/agent-pair-desktop`. The installer appends its registration to `~/.dsh/profiles/desktop/cordis.patch.yml`. It runs inside Desktop with your local user privileges and watches a local queue without opening network ports. Install only trusted code.
-- A [conditional rule](desktop/resume-rule.md) is appended to `~/.codex/AGENTS.md`. Unpaired and unrelated work is skipped silently. Add `--no-rule` on first install to opt out, then explicitly request sync using `$agent-pair`. The installer leaves project registrations, credentials and model defaults alone.
+- A [conditional rule](integrations/codex/resume-rule.md) is appended to `~/.codex/AGENTS.md`. Unpaired and unrelated work is skipped silently. Add `--no-rule` on first install to opt out, then explicitly request sync using `$agent-pair`. The installer leaves project registrations, credentials and model defaults alone.
 - Existing unmanaged skills stop installation by default. Back them up, compare changes and run `python -B -X utf8 setup_relay.py install --install-deps --upgrade` to replace overlapping distribution files. Backups under `~/.codex/agent-relay-install/v2.3` may contain personal settings. Keep them private. Repeating the same managed install checks the installed files.
 - To uninstall, finish active work, exit DSH and run `python -B -X utf8 setup_relay.py uninstall` from the same distribution. Sessions, project data, backups and Python packages remain. Overwritten files are restored. Inspect modified managed files or conflicting markers before retrying.
 - If shortcut discovery fails, set `$env:DSH_DESKTOP_EXE = 'D:\Apps\DeepSeek Harness\DeepSeek Harness.exe'` to your actual path in PowerShell. Install and check from that terminal. Ensure Codex inherits this setting for later dispatch. Use the desktop CLI bundled with the app.
 - If the plugin is missing, check Desktop compatibility, restart the app fully and check profile loading. Inspect timeouts before taking further action. Do not resubmit. Use the same Python environment in Codex.
-- No standalone Node installation is required for normal use. Run `python -B -X utf8 test.py` in a writable checkout for offline tests. The optional mock desktop test needs Node.js 18+ and is skipped without Node.
+- No standalone Node installation is required for normal use. Run `python -B -X utf8 tests/run.py` in a writable checkout for offline tests. The optional mock desktop test needs Node.js 18+ and is skipped without Node.
 
 </details>
 
@@ -96,9 +98,19 @@ sequenceDiagram
 
 **Review before advancing.** Codex checks changes of direction and actual files, then uses `ack` to save a cumulative brief and cursor. It reads again until caught up. State lives under `.agent-pair/<pair-id>/handoff-v23/<task-id>.json` in the Codex project. Unacknowledged content remains available after interruptions. Resolve rewritten history, project mismatches or possible concurrent writes before continuing affected work.
 
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| [VERSION](VERSION) | Release number, also available with `python setup_relay.py --version` |
+| [agent-pair](agent-pair/SKILL.md) | Shared skill, instructions, dispatch, headless execution and handoff scripts |
+| [integrations/codex](integrations/codex/resume-rule.md) | Conditional resume instructions for Codex |
+| [integrations/dsh](integrations/dsh/desktop-plugin.mjs) | DSH desktop plugin |
+| [examples](examples/task-record.md) · [tests](tests/run.py) | Task record template and offline tests |
+
 ## Validation and other agents
 
-- Earlier live validation ran on Windows with DSH Desktop `0.3.0-rc.2`. Live testing covered desktop dispatch, switching from A to B during execution, and a follow-up in the same conversation. Offline replay of that history recovered a chat-only marker. A subsequent read returned zero new events and retained the brief. The package also includes 36 offline tests for installation, rollback, desktop delivery, worker arguments and incremental sync. The reader depends on the DSH v4 log format and Python `zstandard`. Retest after client upgrades.
+- Earlier live validation ran on Windows with DSH Desktop `0.3.0-rc.2`. Live testing covered desktop dispatch, switching from A to B during execution, and a follow-up in the same conversation. Offline replay of that history recovered a chat-only marker. A subsequent read returned zero new events and retained the brief. The package also includes 41 offline tests for installation, rollback, desktop delivery, worker arguments and incremental sync. The reader depends on the DSH v4 log format and Python `zstandard`. Retest after client upgrades.
 - **Gemini / Google Antigravity** has no built-in adapter. [Antigravity CLI](https://antigravity.google/docs/cli/headless/) can resume a conversation by ID. You can reuse the task record template manually. Automated Codex–Gemini or Gemini–DSH workflows require client-specific project mapping, dispatch, session recovery, permission handling and progress tracking. Renaming an agent will not enable these features.
 
 ## Permissions and privacy

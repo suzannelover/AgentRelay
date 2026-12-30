@@ -11,8 +11,8 @@
 - 提示写明 pair_id、任务编号、授权依据路径和小写哈希、允许读取的材料、工作目录、写入清单、完成标准、禁止项和 agent-pair/tasks/<任务编号>.md。若无法跨根目录读授权，可在获批范围内给 DSH 放置同哈希的授权副本。任务编号使用英文、数字、点、下划线和连字符。
 
 ```powershell
-python -B "$scripts\worker_v2.py" status --shared $shared
-python -B "$scripts\worker_v2.py" inspect
+python -B "$scripts\worker.py" status --shared $shared
+python -B "$scripts\worker.py" inspect
 ```
 
 ## 经明确批准后执行一次
@@ -24,7 +24,7 @@ $sha = (Get-FileHash -LiteralPath $auth -Algorithm SHA256).Hash.ToLowerInvariant
 $more = @()
 Push-Location -LiteralPath $dshRoot
 try {
-    python -B "$scripts\worker_v2.py" run --approved --shared $shared --pair-id $pairId --task $task --prompt $prompt --authorization $auth --sha256 $sha --version $version @more
+    python -B "$scripts\worker.py" run --approved --shared $shared --pair-id $pairId --task $task --prompt $prompt --authorization $auth --sha256 $sha --version $version @more
     $workerExit = $LASTEXITCODE
 } finally {
     Pop-Location

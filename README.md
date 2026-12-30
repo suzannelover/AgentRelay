@@ -1,4 +1,4 @@
-# AgentRelay v2.3
+# AgentRelay v2.3.1
 
 [下载 Windows 版 ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [English](README.en.md) · [快速开始](#快速开始) · [任务记录模板](examples/task-record.md)
 
@@ -8,13 +8,15 @@
 
 | 你想做什么 | 使用哪个入口 |
 | --- | --- |
-| 把任务交到 DSH 项目，运行中插话或直接接手 | 默认使用[桌面交办](agent-pair/references/desktop-v22.md)，在项目中打开 `Codex · 任务编号` |
-| 回到 Codex，了解原会话的后续讨论与成果 | [按需增量同步](agent-pair/references/handoff-v23.md)，保留已复核的进度 |
-| 明确需要后台运行，或恢复未转交桌面的旧任务 | [后台启动与续办](agent-pair/references/desktop-v2.md)，使用桌面版附带的 CLI |
+| 把任务交到 DSH 项目，运行中插话或直接接手 | 默认使用[桌面交办](agent-pair/references/desktop.md)，在项目中打开 `Codex · 任务编号` |
+| 回到 Codex，了解原会话的后续讨论与成果 | [按需增量同步](agent-pair/references/handoff.md)，保留已复核的进度 |
+| 明确需要后台运行，或恢复未转交桌面的旧任务 | [后台启动与续办](agent-pair/references/headless.md)，使用桌面版附带的 CLI |
 
 任一端都可发起项目配对。自动派发只支持 **Codex → DSH**。用户决定由谁主导下一阶段。Skill 调用名为 [`$agent-pair`](agent-pair/SKILL.md)，配对登记沿用 v2，桌面插件协议沿用 v2.2。
 
 ## 快速开始
+
+**从 v2.3 升级**　等任务结束并退出 DSH，解压到新目录，运行 `python -B -X utf8 setup_relay.py install --install-deps --upgrade`，然后按下文第 3 步自检。官方安装器会迁移旧清单和插件路径，沿用配对、回执、交接进度和原有的规则选项。遇到手动修改过的受管文件时先核对差异。已有项目不用重新配对。
 
 ### 1. 安装与自检
 
@@ -28,12 +30,12 @@
 <summary>安装位置、升级、卸载与排错</summary>
 
 - 安装器将同一 Skill 安装到 `~/.codex/skills/agent-pair` 和 `~/.dsh/skills/agent-pair`。插件放在 `~/.codex/agent-pair-desktop`，在 `~/.dsh/profiles/desktop/cordis.patch.yml` 追加插件登记。插件以当前用户权限在 DSH 内运行，只监听本机任务目录，不开网络端口。请只安装可信来源的代码。
-- 默认在 `~/.codex/AGENTS.md` 追加[条件规则](desktop/resume-rule.md)。未配对或无关的项目静默跳过。首次安装可在命令末尾加 `--no-rule` 跳过这一步，之后用 `$agent-pair` 明确要求同步。安装器不会改写项目登记、认证信息或模型默认设置。
+- 默认在 `~/.codex/AGENTS.md` 追加[条件规则](integrations/codex/resume-rule.md)。未配对或无关的项目静默跳过。首次安装可在命令末尾加 `--no-rule` 跳过这一步，之后用 `$agent-pair` 明确要求同步。安装器不会改写项目登记、认证信息或模型默认设置。
 - 旧版同名技能默认停止覆盖。先备份并比较，再使用 `python -B -X utf8 setup_relay.py install --install-deps --upgrade`。只替换发行清单中的文件。安装前的文件备份位于 `~/.codex/agent-relay-install/v2.3`，可能含个人配置，请留在本机。已由此安装器安装的相同版本，重复运行只做核验。
 - 卸载时先确认任务结束、完全退出 DSH，从同版解压目录运行 `python -B -X utf8 setup_relay.py uninstall`。保留会话、项目数据、备份和 Python 依赖，恢复覆盖前文件。检测到手动改过的受管文件或标记冲突时停止，先比较差异。
 - 找不到快捷方式时，在 PowerShell 设置 `$env:DSH_DESKTOP_EXE = 'D:\Apps\DeepSeek Harness\DeepSeek Harness.exe'`（改为实际位置），再从同一终端执行安装与自检。后续运行 Codex 也要能读取该变量。请勿使用旧 npm 命令替代桌面 CLI。
 - 自检找不到插件时，检查桌面版本、是否完全重启及配置文件是否加载。超时后先查任务状态，切勿重复投递。请让 Codex 使用与安装时相同的 Python 环境。
-- 无需 Node.js 即可使用插件。开发者可在可写解压目录运行 `python -B -X utf8 test.py`。可选的模拟桌面测试需要 Node.js 18+，未安装 Node 时跳过。
+- 无需 Node.js 即可使用插件。开发者可在可写解压目录运行 `python -B -X utf8 tests/run.py`。可选的模拟桌面测试需要 Node.js 18+，未安装 Node 时跳过。
 
 </details>
 
@@ -69,7 +71,7 @@
 - **回到 Codex**　说「继续 demo-check，先同步这条会话，独立核对行数和结果文件，再告诉我还缺什么」。同步须在你授权的读取范围内。只能根据最后落盘的状态判断进度，有并行修改风险时先暂停。
 - **如果选择了后台模式**　确认进程已停止后按任务记录续办。后台会话需要经授权关联桌面才能按桌面流程同步。
 
-## v2.3 如何交接
+## 如何交接
 
 ```mermaid
 sequenceDiagram
@@ -96,9 +98,19 @@ sequenceDiagram
 
 **确认后再推进。** Codex 核对用户改向和实际文件后，通过 `ack` 保存累计摘要与读取位置，再次读取直到没有新增。交接文件保留在 Codex 项目的 `.agent-pair/<配对编号>/handoff-v23/<任务编号>.json`。若读取中断，未确认的内容仍可重读。历史被改写、会话与项目不符或仍可能存在并行写入时，先查明原因，再继续相关操作。
 
+## 项目结构
+
+| 位置 | 内容 |
+| --- | --- |
+| [VERSION](VERSION) | 发行版本，执行 `python setup_relay.py --version` 查看 |
+| [agent-pair](agent-pair/SKILL.md) | 两端共用的技能、操作说明和派发、后台、交接脚本 |
+| [integrations/codex](integrations/codex/resume-rule.md) | Codex 续办条件规则 |
+| [integrations/dsh](integrations/dsh/desktop-plugin.mjs) | DSH 桌面插件 |
+| [examples](examples/task-record.md) · [tests](tests/run.py) | 任务记录示例与离线测试 |
+
 ## 验证范围与其他 Agent
 
-- **实测范围**　此前在 Windows、DSH Desktop `0.3.0-rc.2` 上验证了真实桌面交办、运行中从 A 改到 B 和原会话续办。增量同步使用这段真实历史离线回放，读到了只出现在聊天里的校验信息。再次读取时新增事件为零，交接摘要保留。发布包另含 36 项离线测试，覆盖安装、回滚、桌面投递、后台启动参数和增量读取。读取器依赖 DSH v4 日志格式和 Python `zstandard`，客户端升级后需要复测。
+- **实测范围**　此前在 Windows、DSH Desktop `0.3.0-rc.2` 上验证了真实桌面交办、运行中从 A 改到 B 和原会话续办。增量同步使用这段真实历史离线回放，读到了只出现在聊天里的校验信息。再次读取时新增事件为零，交接摘要保留。发布包另含 41 项离线测试，覆盖安装、回滚、桌面投递、后台启动参数和增量读取。读取器依赖 DSH v4 日志格式和 Python `zstandard`，客户端升级后需要复测。
 - **Gemini / Google Antigravity** 暂无内置适配。[Antigravity CLI](https://antigravity.google/docs/cli/headless/) 提供按会话编号续办的接口。可以手动沿用任务记录模板。要实现 Codex 与 Gemini、Gemini 与 DSH 的自动协作，需要适配具体客户端的项目定位、任务启动、会话恢复、权限和进度读取。仅更改 Agent 名称无法启用这些功能。
 
 ## 权限与隐私

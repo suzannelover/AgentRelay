@@ -1,4 +1,4 @@
-"""Offline tests for the local v2.3 reader. All stores are isolated."""
+"""Offline tests for the local handoff reader. All stores are isolated."""
 import json,os,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch

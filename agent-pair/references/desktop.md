@@ -1,6 +1,6 @@
 # 桌面交办与接手
 
-v2.3 保留本派发协议。status 只查首轮交办。Codex 复核或续办前按 [按需增量同步](handoff-v23.md) 获取同一会话后续对话与任务进展。
+桌面交办沿用原插件协议。status 只查首轮交办。Codex 复核或续办前按 [按需增量同步](handoff.md) 获取同一会话后续对话与任务进展。
 
 Windows，DSH Desktop 0.3.0-rc.2，Python 3.10+。项目按绝对根目录匹配，已有桌面项目沿用它的名称和编号。每个新任务在目标项目中创建独立的标准会话，标题为「Codex · 任务编号」。请选择有意义的简短英文任务编号，支持字母、数字、短横线、下划线与点。接手和后续对话保留在桌面端。
 
@@ -11,7 +11,7 @@ Windows，DSH Desktop 0.3.0-rc.2，Python 3.10+。项目按绝对根目录匹配
 - $auth 是 Codex 工作区内保存的真实授权依据，带配对编号、任务编号及范围。$prompt 是同工作区的 UTF-8 任务说明，包含这两个编号、授权路径、小写 SHA256、约束、验收标准和 agent-pair/tasks/<任务编号>.md。只允许向 DSH 提供已授权内容。需提供同哈希授权副本时先纳入范围。
 
 ```powershell
-python -B "$scripts\worker_v2.py" status --shared $shared
+python -B "$scripts\worker.py" status --shared $shared
 python -B "$scripts\desktop.py" inspect
 ```
 

@@ -1,4 +1,4 @@
-"""AgentRelay 2.3 installer. Only fixed files under the current user's home are managed."""
+"""AgentRelay installer. Only fixed files under the current user's home are managed."""
 import argparse
 from hashlib import sha256
 import json
@@ -10,16 +10,25 @@ import uuid
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "agent-pair/scripts"))
-import worker_v2 as worker
+import worker
 
+VERSION = (ROOT / "VERSION").read_text(encoding="ascii").strip()
 FILES = (
     "SKILL.md", "agents/openai.yaml", "scripts/desktop.py", "scripts/handoff.py",
-    "scripts/worker_v2.py", "scripts/account.yml", "references/desktop-v2.md",
-    "references/desktop-v22.md", "references/handoff-v23.md",
+    "scripts/worker.py", "scripts/account.yml", "references/headless.md",
+    "references/desktop.md", "references/handoff.md",
 )
 PLUGIN = ".codex/agent-pair-desktop"
 PATCH = ".dsh/profiles/desktop/cordis.patch.yml"
 RULES = ".codex/AGENTS.md"
+# Keep the original installation ledger and protocol IDs across layout changes.
+PRIOR_NAMES = {
+    "worker.py": "worker_v2.py",
+    "desktop-plugin.mjs": "desktop-v22.mjs",
+    "headless.md": "desktop-v2.md",
+    "desktop.md": "desktop-v22.md",
+    "handoff.md": "handoff-v23.md",
+}
 STATE = ".codex/agent-relay-install/v2.3"
 META = STATE + "/manifest.json"
 check = worker.check
@@ -74,17 +83,17 @@ def sources(home):
     for client in (".codex", ".dsh"):
         for name in FILES:
             files[client + "/skills/agent-pair/" + name] = (ROOT / "agent-pair" / name).read_bytes()
-    files[PLUGIN + "/desktop-v22.mjs"] = (ROOT / "desktop/desktop-v22.mjs").read_bytes()
+    files[PLUGIN + "/desktop-plugin.mjs"] = (ROOT / "integrations/dsh/desktop-plugin.mjs").read_bytes()
     return files
 
 
 def blocks(home):
-    name = (home / PLUGIN / "desktop-v22.mjs").as_posix().replace("'", "''")
+    name = (home / PLUGIN / "desktop-plugin.mjs").as_posix().replace("'", "''")
     check("\n" not in name and "\r" not in name, "Invalid home")
     patch = ("# Agent Pair Desktop BEGIN\n- insert:\n"
              "    - id: agent-pair-desktop-v22\n"
              "      name: '" + name + "'\n# Agent Pair Desktop END\n")
-    return {PATCH: patch, RULES: (ROOT / "desktop/resume-rule.md").read_text(encoding="utf8")}
+    return {PATCH: patch, RULES: (ROOT / "integrations/codex/resume-rule.md").read_text(encoding="utf8")}
 
 
 def validate_yaml(data):
@@ -123,9 +132,19 @@ def append_block(key, old, block):
     return data, suffix
 
 
-def plan(home, upgrade=False, rule=True):
+def prior_path(key):
+    parent, name = key.rsplit("/", 1)
+    return parent + "/" + PRIOR_NAMES.get(name, name)
+
+
+def plan(home, upgrade=False, rule=True, baseline=None):
+    baseline = baseline or {}
+
+    def original(key):
+        return baseline[key] if key in baseline else get(checked(home, key))
+
     desired = sources(home)
-    saved = {k: get(checked(home, k)) for k in desired}
+    saved = {k: original(k) for k in desired}
     for client in (".codex", ".dsh"):
         folder = checked(home, client + "/skills/agent-pair")
         if folder.exists() and any(f.is_file() for f in folder.iterdir()):
@@ -133,12 +152,23 @@ def plan(home, upgrade=False, rule=True):
     for key, value in saved.items():
         check(value is None or value == desired[key] or upgrade, "File conflict: " + key)
     added = {}
+    replaced = {}
     for k, block in blocks(home).items():
         if k == RULES and not rule:
             continue
-        saved[k] = get(checked(home, k))
-        desired[k], added[k] = append_block(k, saved[k], block)
-    return saved, desired, added
+        saved[k] = original(k)
+        data = saved[k]
+        if k == PATCH and upgrade and data:
+            # An unmanaged plugin registration must be restored on uninstall.
+            old = block.replace("desktop-plugin.mjs", PRIOR_NAMES["desktop-plugin.mjs"])
+            old_line, new_line = old.splitlines()[-2], block.splitlines()[-2]
+            if old_line.encode() in data.splitlines():
+                append_block(k, data, old)
+                check(data.count(old_line.encode()) == 1, "Ambiguous plugin registration")
+                data = data.replace(old_line.encode(), new_line.encode(), 1)
+                replaced[k] = (new_line, old_line)
+        desired[k], added[k] = append_block(k, data, block)
+    return saved, desired, added, replaced
 
 
 def commit(home, before, after):
@@ -161,14 +191,18 @@ def commit(home, before, after):
 
 def manifest(home):
     meta = json.loads(checked(home, META).read_text(encoding="utf8"))
-    keys = set(sources(home)) | set(meta["blocks"])
+    keys = set(sources(home))
+    if "version" not in meta:
+        keys = {prior_path(k) for k in keys}
     check(set(meta["blocks"]) in ({PATCH}, {PATCH, RULES}) and
-          keys == set(meta["before"]) == set(meta["after"]), "Invalid install manifest")
+          (keys | set(meta["blocks"])) == set(meta["before"]) == set(meta["after"]),
+          "Invalid install manifest")
     return meta
 
 
 def verify(home):
     meta = manifest(home)
+    check(meta.get("version") == VERSION, "Previous installation found. Use install --upgrade.")
     for key, data in sources(home).items():
         check(get(checked(home, key)) == data, "Missing or changed: " + key)
     for key, block in blocks(home).items():
@@ -183,11 +217,22 @@ def verify(home):
 
 def install(home, upgrade=False, rule=True):
     marker = checked(home, META)
+    snapshot, baseline = {}, {}
     if marker.exists():
-        verify(home)
-        print("Already installed. Files verified. Uninstall first to change rule options.")
-        return
-    before, after, added = plan(home, upgrade, rule)
+        previous = manifest(home)
+        if previous.get("version") == VERSION:
+            verify(home)
+            print("Already installed. Files verified. Uninstall first to change rule options.")
+            return
+        check(upgrade, "Previous installation found. Close Desktop and use install --upgrade.")
+        # Compute removal in memory. Commit the entire switch once, including the new ledger.
+        snapshot, baseline = restore_plan(home)
+        rule = rule and RULES in previous["blocks"]
+    before, after, added, replaced = plan(home, upgrade, rule, baseline)
+    if snapshot:
+        for k in after.keys() - snapshot.keys():
+            if k not in (PATCH, RULES):
+                check(before[k] is None, "New path already in use: " + k)
     for name in ("inbox", "reports"):
         checked(home, PLUGIN + "/" + name).mkdir(parents=True, exist_ok=True)
     vault = checked(home, STATE + "/backup-" + uuid.uuid4().hex[:12])
@@ -196,18 +241,25 @@ def install(home, upgrade=False, rule=True):
         if data is not None:
             put(vault / key, data)
             check(get(vault / key) == data, "Backup failed: " + key)
-    meta = dict(backup=vault.name, blocks=added,
+    meta = dict(version=VERSION, backup=vault.name, blocks=added, replaced=replaced,
                 before={k: fingerprint(v) for k,v in before.items()},
                 after={k: fingerprint(v) for k,v in after.items()})
-    before[META] = None
-    after[META] = json.dumps(meta, indent=2).encode()
-    commit(home, before, after)
-    print("Installed AgentRelay v2.3. Backups:", vault)
+    # Install the new files and registration before retiring the previous filenames.
+    current = {**before, META: None, **snapshot}
+    final = dict(after)
+    for key, value in baseline.items():
+        if key != META:
+            final.setdefault(key, value)
+    final[META] = json.dumps(meta, indent=2).encode()
+    commit(home, current, final)
+    print("Installed AgentRelay v" + VERSION + ". Backups:", vault)
     print("Reopen DSH Desktop and Codex. Then run python setup_relay.py doctor")
 
 
-def uninstall(home):
+def restore_plan(home):
+    ledger = checked(home, META).read_bytes()
     meta = manifest(home)
+    check(ledger == checked(home, META).read_bytes(), "Concurrent ledger change")
     name = meta["backup"]
     check(name.startswith("backup-") and Path(name).name == name, "Invalid backup")
     before, after = {}, {}
@@ -216,6 +268,10 @@ def uninstall(home):
         if k in meta["blocks"]:
             suffix = meta["blocks"][k].encode()
             if not suffix:
+                if k in meta.get("replaced", {}):
+                    new, old = meta["replaced"][k]
+                    check(data and data.count(new.encode()) == 1, "Edited registration: " + k)
+                    after[k] = data.replace(new.encode(), old.encode(), 1)
                 continue
             check(data and data.count(suffix) == 1, "Edited integration. Inspect first: " + k)
             result = data.replace(suffix, b"", 1)
@@ -230,16 +286,22 @@ def uninstall(home):
             prior = get(checked(home, STATE + "/" + name + "/" + k))
             check(fingerprint(prior) == meta["before"][k], "Backup mismatch: " + k)
             after[k] = prior
-    before[META] = checked(home, META).read_bytes()
+    before[META] = ledger
     after[META] = None
+    return before, after
+
+
+def uninstall(home):
+    before, after = restore_plan(home)
     commit(home, before, after)
     print("Uninstalled. Backups, task data and unrelated settings preserved.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=VERSION)
     parser.add_argument("command", choices=["install", "doctor", "uninstall"])
-    parser.add_argument("--upgrade", action="store_true", help="Back up and replace overlapping unmanaged skill files")
+    parser.add_argument("--upgrade", action="store_true", help="Migrate the previous installation or back up unmanaged files")
     parser.add_argument("--no-rule", action="store_true", help="Leave global Codex instructions unchanged")
     parser.add_argument("--install-deps", action="store_true", help="Use pip if a required import is missing")
     a = parser.parse_args()
@@ -254,7 +316,7 @@ def main():
     check(checked(home, ".dsh/profiles/desktop").is_dir(),
           "Open DSH Desktop once and sign in before installing.")
     info = worker.desktop()
-    print("DSH Desktop", info["version"])
+    print("AgentRelay", VERSION, "/ DSH Desktop", info["version"])
     if info["version"] != "0.3.0-rc.2":
         print("Warning: desktop integration tested on 0.3.0-rc.2. Recheck compatibility.")
     dependencies(a.install_deps)

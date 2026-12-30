@@ -1,7 +1,7 @@
-"""Agent Pair v2.3. Submit once to the local Desktop host or attach a closed v2.1 run."""
+"""Agent Pair. Submit once to the local Desktop host or attach a closed headless run."""
 import argparse, hashlib, json, os, sys, time, uuid
 from pathlib import Path
-import worker_v2 as v
+import worker as v
 
 HOME=Path.home()/'.codex'/'agent-pair-desktop'
 check=v.check

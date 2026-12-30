@@ -1,4 +1,4 @@
-"""Agent Pair v2.1. Windows desktop DSH only. No implicit retries or credential export."""
+"""Agent Pair. Windows desktop DSH only. No implicit retries or credential export."""
 from pathlib import Path
 import argparse, datetime, hashlib, json, os, re, subprocess, sys, threading
 

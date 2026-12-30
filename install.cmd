@@ -1,7 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0" || exit /b 1
-echo AgentRelay v2.3 for Windows
+set /p "relay_version="<VERSION
+echo AgentRelay v%relay_version% for Windows
 echo Close DSH Desktop first. This installs two user skills, a local desktop
 echo plugin and a conditional Codex instruction. Missing Python dependencies
 echo will be installed using pip. No account or model is invoked.

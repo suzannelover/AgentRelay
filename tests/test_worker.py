@@ -3,7 +3,7 @@ import json, os, sys, tempfile, unittest
 from pathlib import Path
 from argparse import Namespace
 from unittest.mock import patch
-import worker_v2 as w
+import worker as w
 
 SID='session-12345678-1234-1234-1234-123456789abc'
 

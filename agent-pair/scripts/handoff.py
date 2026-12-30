@@ -1,4 +1,4 @@
-"""Agent Pair v2.3. Local, pull-only handoff for a single registered Desktop task."""
+"""Agent Pair. Local, pull-only handoff for a single registered Desktop task."""
 import argparse
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -10,7 +10,7 @@ import re
 import sys
 import uuid
 
-import worker_v2 as v
+import worker as v
 
 REPORTS = Path.home()/'.codex'/'agent-pair-desktop'/'reports'
 SESSIONS = Path.home()/'.dsh'/'sessions'

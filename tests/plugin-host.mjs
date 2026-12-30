@@ -8,7 +8,7 @@ import {setTimeout as wait} from 'node:timers/promises'
 const root=process.cwd()
 const plugin=path.join(root,'home','.codex','agent-pair-desktop')
 assert.equal(fs.readFileSync(path.join(root,'test-only'),'utf8'),'isolated')
-const {apply}=await import(pathToFileURL(path.join(plugin,'desktop-v22.mjs')))
+const {apply}=await import(pathToFileURL(path.join(plugin,'desktop-plugin.mjs')))
 const sid='session-12345678-1234-1234-1234-123456789abc'
 const worker=path.join(root,'worker')
 const ws={id:'demo',path:worker,sessionIds:[sid]}
