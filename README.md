@@ -1,45 +1,41 @@
-# AgentRelay
+# AgentRelay v2.3
 
-[English](README.en.md) · [快速开始](#快速开始) · [任务记录模板](examples/task-record.md) · [Skill](agent-pair/SKILL.md)
+[下载 Windows 版 ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [English](README.en.md) · [快速开始](#快速开始) · [任务记录模板](examples/task-record.md)
 
 **让 Codex 交办，让你在 DeepSeek Harness（DSH）接手，再把最新决定和进度带回 Codex。**
 
-比如你让 Codex 把一项测试交给 DSH。测试跑到一半，你在 DSH 里取消方案 A，改用方案 B，又补了一轮验证。第二天回到 Codex，你只想说一句「继续昨天的测试」。AgentRelay 要解决的就是这一步交接，避免 Codex 沿着已经取消的方案继续做。
+比如你让 Codex 把一项测试交给 DSH。测试跑到一半，你在 DSH 里取消方案 A，改用方案 B，又补了一轮验证。第二天回到 Codex，你只想说一句「继续昨天的测试」。AgentRelay 让 Codex 先了解你改了什么，再核对结果，避免沿着已取消的方案继续做。
 
-> [!IMPORTANT]
-> **当前仓库提供 v2 基础版。** 下载后可以配对项目、通过 DSH 命令行在后台交办、按任务记录接续工作。下文同时介绍已在本地验证的 **v2.3 完整版**。桌面插件、`desktop.py` 和 `handoff.py` 尚未随本仓库提供。只复制这里的 Skill 无法启用桌面接手或对话增量同步。
+| 你想做什么 | 使用哪个入口 |
+| --- | --- |
+| 把任务交到 DSH 项目，运行中插话或直接接手 | 默认使用[桌面交办](agent-pair/references/desktop-v22.md)，在项目中打开 `Codex · 任务编号` |
+| 回到 Codex，了解原会话的后续讨论与成果 | [按需增量同步](agent-pair/references/handoff-v23.md)，保留已复核的进度 |
+| 明确需要后台运行，或恢复未转交桌面的旧任务 | [后台启动与续办](agent-pair/references/desktop-v2.md)，使用桌面版附带的 CLI |
 
-## 选择适合你的工作方式
-
-| 能力 | 仓库 v2 基础版 | 本地 v2.3 完整版 |
-| --- | --- | --- |
-| Codex 或 DSH 发起项目配对 | 支持 | 支持，沿用 v2 登记 |
-| Codex 经批准交办给 DSH | 独立 headless 进程 | 默认进入对应桌面项目，保留后台路径 |
-| 在 DSH 找到任务 | 从任务编号和文件定位 | 在项目侧栏打开 `Codex · 任务编号` |
-| 改变执行方向 | 等后台执行停止后按记录续办 | 可在原会话运行时插话，或结束后继续对话 |
-| Codex 恢复工作 | 读取任务记录，复核产物 | 额外读取新增对话、运行进度和上次交接摘要 |
-| DSH 自动反向调用 Codex | 不支持 | 不支持 |
-
-项目名是 **AgentRelay**，Skill 调用名保留为 `$agent-pair`。你可以在任一端主导下一阶段工作。自动派发目前只支持 **Codex → DSH**，切换主导者由你决定。
+任一端都可发起项目配对。自动派发只支持 **Codex → DSH**。用户决定由谁主导下一阶段。Skill 调用名为 [`$agent-pair`](agent-pair/SKILL.md)，配对登记沿用 v2，桌面插件协议沿用 v2.2。
 
 ## 快速开始
 
-以下步骤适用于仓库中的 **v2 基础版**。准备 Windows、PowerShell、Codex 和已配置好 `headless` profile 的 DSH CLI。桌面端已登录时，仍需单独确认该 profile 可以认证。模型调用可能消耗账户额度。
+### 1. 安装与自检
 
-### 1. 安装 Skill
+准备 Windows 10/11、可通过 `python` 运行的 64 位 Python 3.10–3.13、Codex 和 DSH Desktop。使用同一 Windows 账户和默认的 `~/.codex`、`~/.dsh` 目录。已验证的 DSH 版本为 `0.3.0-rc.2`，其他版本需复测。先打开 DSH 桌面版，登录 DeepSeek 账户，确认可以使用 `deepseek-flash`，等任务结束后完全退出 DSH。
 
-```powershell
-git clone https://github.com/suzannelover/AgentRelay.git
-Set-Location AgentRelay
-$src = (Resolve-Path -LiteralPath '.\agent-pair').Path
-$dst = Join-Path $HOME '.codex\skills\agent-pair'
-if (Test-Path -LiteralPath $dst) { throw "Already installed: $dst" }
-New-Item -ItemType Directory -Force -Path (Split-Path $dst -Parent) | Out-Null
-Copy-Item -LiteralPath $src -Destination $dst -Recurse
-Get-Command dsh
-```
+1. 下载 ZIP 并完整解压，或克隆仓库。进入含有 `install.cmd` 的目录。
+2. 查看下方的写入范围。双击 `install.cmd`，按 Y 确认。无需管理员权限。缺少 Python 依赖时会通过 pip 获取 [zstandard 和 PyYAML](requirements.txt)。也可在该目录的 PowerShell 执行 `python -B -X utf8 setup_relay.py install --install-deps`，两种方式任选一种。
+3. 重新打开 DSH Desktop 和 Codex。在解压目录运行 `python -B -X utf8 setup_relay.py doctor`。自检检查安装文件、桌面插件就绪标记和进程。安装与自检均不会派发任务。账户和模型可用性需要另行授权实测。
 
-已有同名 Skill 时先比较并备份，避免覆盖定制或更新的版本。DSH 支持用户 Skill 时，可将同一目录复制到它实际使用的技能目录。若无法加载 Skill，可按下一步的接入提示完成登记。重新打开项目会话后使用。找到 `dsh` 命令仅说明入口存在，首次实测请使用单独授权的无敏感数据小任务。
+<details>
+<summary>安装位置、升级、卸载与排错</summary>
+
+- 安装器将同一 Skill 安装到 `~/.codex/skills/agent-pair` 和 `~/.dsh/skills/agent-pair`。插件放在 `~/.codex/agent-pair-desktop`，在 `~/.dsh/profiles/desktop/cordis.patch.yml` 追加插件登记。插件以当前用户权限在 DSH 内运行，只监听本机任务目录，不开网络端口。请只安装可信来源的代码。
+- 默认在 `~/.codex/AGENTS.md` 追加[条件规则](desktop/resume-rule.md)。未配对或无关的项目静默跳过。首次安装可在命令末尾加 `--no-rule` 跳过这一步，之后用 `$agent-pair` 明确要求同步。安装器不会改写项目登记、认证信息或模型默认设置。
+- 旧版同名技能默认停止覆盖。先备份并比较，再使用 `python -B -X utf8 setup_relay.py install --install-deps --upgrade`。只替换发行清单中的文件。安装前的文件备份位于 `~/.codex/agent-relay-install/v2.3`，可能含个人配置，请留在本机。已由此安装器安装的相同版本，重复运行只做核验。
+- 卸载时先确认任务结束、完全退出 DSH，从同版解压目录运行 `python -B -X utf8 setup_relay.py uninstall`。保留会话、项目数据、备份和 Python 依赖，恢复覆盖前文件。检测到手动改过的受管文件或标记冲突时停止，先比较差异。
+- 找不到快捷方式时，在 PowerShell 设置 `$env:DSH_DESKTOP_EXE = 'D:\Apps\DeepSeek Harness\DeepSeek Harness.exe'`（改为实际位置），再从同一终端执行安装与自检。后续运行 Codex 也要能读取该变量。请勿使用旧 npm 命令替代桌面 CLI。
+- 自检找不到插件时，检查桌面版本、是否完全重启及配置文件是否加载。超时后先查任务状态，切勿重复投递。请让 Codex 使用与安装时相同的 Python 环境。
+- 无需 Node.js 即可使用插件。开发者可在可写解压目录运行 `python -B -X utf8 test.py`。可选的模拟桌面测试需要 Node.js 18+，未安装 Node 时跳过。
+
+</details>
 
 ### 2. 配对两个项目
 
@@ -61,22 +57,19 @@ Get-Command dsh
 
 ### 3. 交办一项可核验的任务
 
-在 Codex 项目里给出明确的输入、边界和验收条件。
+先在 DSH 工作区准备一份不含敏感信息的 `samples/demo.csv`，再在 Codex 项目中说明范围。
 
-> 把 demo-check 交给 DSH。只读 DSH 工作区的 samples/demo.csv，统计数据行数，把结果写到 results/count.txt，进度写入 agent-pair/tasks/demo-check.md。不要修改输入文件。先说明账户、费用、权限和检查方式，等我批准再执行。
+> 把 demo-check 交给 DSH。只读 DSH 工作区的 samples/demo.csv，统计不含表头的数据行数，把结果写到 results/count.txt，进度写入 agent-pair/tasks/demo-check.md。不要修改输入文件。先说明账户、费用、权限、后续会话读取及本地摘要保存范围和检查方式，等我批准再执行。
 
-批准后，Codex 从登记的 DSH 根目录运行 [PowerShell 启动器](agent-pair/scripts/launch-worker.ps1)，默认使用 `workspace-write`。后台进程独立运行。DSH 在 `agent-pair/tasks/<任务编号>.md` 中记录目标、授权范围、进展、证据、卡点及下一步。可直接使用[任务记录模板](examples/task-record.md)。
+批准后，Codex 默认通过桌面插件在已登记的 DSH 项目下创建普通会话。若需要创建桌面项目，应先明确授权。DSH 在 `agent-pair/tasks/<任务编号>.md` 记录授权范围、进展、证据、卡点及下一步。参考[任务记录模板](examples/task-record.md)。
 
-### 4. 在两个客户端之间接续工作
+### 4. 在两个客户端间接续
 
-- **转到 DSH**　确认后台进程已停止，在对应项目说「按任务记录续办 demo-check，保留已完成的结果，把新增决定和进度写回原记录」。
-- **回到 Codex**　说「继续 demo-check，先读最新记录，独立核对输入行数和输出文件，再告诉我还有什么没完成」。
+- **在 DSH**　打开 `Codex · demo-check`，在运行中补充指令或完成后继续同一会话。比如「保留原始文件，说明统计时是否排除了表头，把结果写回原记录」。
+- **回到 Codex**　说「继续 demo-check，先同步这条会话，独立核对行数和结果文件，再告诉我还缺什么」。同步须在你授权的读取范围内。只能根据最后落盘的状态判断进度，有并行修改风险时先暂停。
+- **如果选择了后台模式**　确认进程已停止后按任务记录续办。后台会话需要经授权关联桌面才能按桌面流程同步。
 
-基础版依靠文件交接。只在聊天里说过的变更需要补进记录。后台进程的权限请求不会自动转到桌面输入框，遇阻时请保留断点，确认进程状态后再处理。
-
-## v2.3 完整版如何接手
-
-以下为本地实现的工作流程。v2.2 增加了桌面会话，v2.3 在同一会话上增加按需增量同步。
+## v2.3 如何交接
 
 ```mermaid
 sequenceDiagram
@@ -105,8 +98,7 @@ sequenceDiagram
 
 ## 验证范围与其他 Agent
 
-- **仓库基础版**的 Windows 启动器使用模拟 DSH 命令检查过工作目录、参数和默认权限。请在自己的环境中验证 CLI 版本与认证。
-- **本地完整版**在 Windows、DSH Desktop `0.3.0-rc.2` 上验证了真实桌面交办、运行中从 A 改到 B 和原会话续办。增量同步使用这段真实历史离线回放，读到了只出现在聊天里的校验信息。再次读取时新增事件为零，交接摘要保留。两端各通过同一组 28 项自动化测试。读取器依赖 DSH v4 日志格式和 Python `zstandard`，客户端升级后需要复测。
+- **实测范围**　此前在 Windows、DSH Desktop `0.3.0-rc.2` 上验证了真实桌面交办、运行中从 A 改到 B 和原会话续办。增量同步使用这段真实历史离线回放，读到了只出现在聊天里的校验信息。再次读取时新增事件为零，交接摘要保留。发布包另含 36 项离线测试，覆盖安装、回滚、桌面投递、后台启动参数和增量读取。读取器依赖 DSH v4 日志格式和 Python `zstandard`，客户端升级后需要复测。
 - **Gemini / Google Antigravity** 暂无内置适配。[Antigravity CLI](https://antigravity.google/docs/cli/headless/) 提供按会话编号续办的接口。可以手动沿用任务记录模板。要实现 Codex 与 Gemini、Gemini 与 DSH 的自动协作，需要适配具体客户端的项目定位、任务启动、会话恢复、权限和进度读取。仅更改 Agent 名称无法启用这些功能。
 
 ## 权限与隐私

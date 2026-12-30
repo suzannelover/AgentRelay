@@ -6,3 +6,15 @@ __pycache__/
 pair.json
 .agent-pair/
 agent-pair/tasks/
+
+.venv/
+*.jsonl
+*.zstd
+*.bak
+*.zip
+*.lnk
+**/cordis.patch.yml
+**/ready.json
+**/inbox/
+**/reports/
+**/backup*/

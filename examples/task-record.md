@@ -2,8 +2,9 @@
 
 - Pair ID: <pair-id>
 - Status: planned / running / blocked / ready-for-review / closed
-- Owner: Codex (lead); DSH (worker)
+- Owner: Codex (lead) and DSH (worker)
 - Original authorization: <approved task record path and hash; no credentials>
+- Follow-up scope: <approved history, records, artifact checks and local brief>
 - Goal:
 - Model/account label and estimated cost:
 - Read-only inputs:

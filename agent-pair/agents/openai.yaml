@@ -1,4 +1,4 @@
 interface:
-  display_name: "AgentRelay · Codex 与 DSH 协作"
-  short_description: "在对话中接入两个项目并完成一次握手，派发任务后通过同一份记录续办"
-  default_prompt: "使用 $agent-pair 帮我把当前项目和对方 Agent 的项目接入，已配对就沿用。"
+  display_name: "Agent Pair · Codex 与 DSH 协作"
+  short_description: "授权交办到 DSH 桌面项目，接手后按需同步对话和进度并复核成果"
+  default_prompt: "使用 $agent-pair 核对当前项目与对方项目的配对和版本，继续已交办任务前先按授权同步新增对话和进度。"
