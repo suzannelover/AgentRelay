@@ -1,0 +1,21 @@
+# AgentRelay (suzannelover/AgentRelay)
+
+> AgentRelay connects OpenAI Codex and DeepSeek Harness (DSH) Desktop on Windows. Codex delegates a task to a native DSH session. The user can steer it or keep working when Codex hits a usage limit. Codex can later review new decisions, progress and artifacts on demand.
+
+适用于希望由 Codex 规划和验收、在 DSH 原会话插话或接手、切回 Codex 后同步进度的用户。项目名是 AgentRelay，安装后的技能名是 `agent-pair`。
+
+## Assess fit before setup
+
+- [中文常见问题](https://github.com/suzannelover/AgentRelay#常见问题): 额度用完如何接手、同步范围、如何先做兼容性评估。
+- [English FAQ](https://github.com/suzannelover/AgentRelay/blob/main/README.en.md#faq): When a handoff works and what stays in the original client.
+- [Requirements and installation](https://github.com/suzannelover/AgentRelay/blob/main/README.en.md#quick-start): Check Windows, Python, desktop client versions, sign-in and workspace layout. Installation changes local files and has a separate approval scope from dispatch.
+- [Validation and other agents](https://github.com/suzannelover/AgentRelay/blob/main/README.en.md#validation-and-other-agents): Distinguish live desktop tests from offline replay. Check tested versions before assuming compatibility.
+- [Offline tests](https://github.com/suzannelover/AgentRelay/blob/main/tests/run.py): Test coverage and entry point. Passing offline tests does not establish live account access.
+
+## Follow one task
+
+- [Agent Pair skill](https://github.com/suzannelover/AgentRelay/blob/main/agent-pair/SKILL.md): Pair two separate project workspaces. Pairing alone grants no permission to run a task.
+- [Desktop dispatch](https://github.com/suzannelover/AgentRelay/blob/main/agent-pair/references/desktop.md): Approved delegation goes from Codex to DSH. The user can take over in the same session.
+- [Task record](https://github.com/suzannelover/AgentRelay/blob/main/examples/task-record.md): Track scope, progress, results and remaining work.
+- [Incremental handoff](https://github.com/suzannelover/AgentRelay/blob/main/agent-pair/references/handoff.md): Read only approved, linked updates and verify artifacts before resuming. No automatic chat migration, directory merge or background model polling.
+- [Headless mode](https://github.com/suzannelover/AgentRelay/blob/main/agent-pair/references/headless.md): Separate workflow for background tasks. Desktop takeover requires a linked desktop session.

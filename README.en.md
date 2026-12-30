@@ -2,14 +2,14 @@
 
 **Codex leads. DeepSeek executes. Switch when you hit a limit. Pick up where you left off.**
 
-A lightweight tool for sharing work and handing projects back and forth between Codex and DeepSeek Harness (DSH).
+AgentRelay is a lightweight Windows tool that lets OpenAI Codex delegate tasks to DeepSeek Harness (DSH) Desktop. Take over in the same DSH conversation, then sync decisions and progress on demand when you return to Codex.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/relay-en-mobile.svg">
   <img src="assets/relay-en.svg" width="100%" alt="Codex delegates batch tests to DSH. Steer the task or take over when Codex hits its limit. Return to Codex to sync decisions and review results.">
 </picture>
 
-[Download Windows ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [Why AgentRelay](#why-use-agentrelay) · [Example](#one-task-two-switches-no-second-briefing) · [Quick start](#quick-start) · [How handoff works](#how-handoff-works) · [简体中文](README.md)
+[Download Windows ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [Why AgentRelay](#why-use-agentrelay) · [Example](#one-task-two-switches-no-second-briefing) · [Quick start](#quick-start) · [How handoff works](#how-handoff-works) · [FAQ](#faq) · [Agent guide](llms.txt) · [简体中文](README.md)
 
 ## Why we built AgentRelay
 
@@ -158,6 +158,30 @@ The original task, samples and discussion are already in that workspace and conv
 > Pick up order-import. Check what we changed in DSH, verify the results and tell me what's still blocking release.
 
 Codex reads the last handoff brief and the new conversation and progress entries, then checks the samples and output files. The review now asks **whether both orders from the same phone number survived and whether the second import added any duplicates**. The decision you made mid-run becomes part of the review without you having to reconstruct the chat.
+
+## FAQ
+
+### How can I keep working with DeepSeek when I hit my Codex usage limit?
+
+If Codex already delegated the task through AgentRelay, open `Codex · <task-id>` in the paired DeepSeek Harness desktop project. Continue from the work already in that conversation, even while Codex is unavailable. **DSH cannot recover a conversation that only took place in Codex.**
+
+### Can Codex plan and review while DeepSeek writes code and runs tests?
+
+Yes. Once you pair the projects and approve the task, Codex delegates it to a [native DSH desktop session](agent-pair/references/desktop.md). You can steer it mid-run, for example, “Run the failing tests before changing any code.” Return to Codex to review the changes and test results. Each account tracks usage separately.
+
+### How does Codex catch up if I change the plan in DSH?
+
+Ask Codex to [sync the linked session on demand](agent-pair/references/handoff.md). Within the scope you approved, it reads new messages and task updates since the last checkpoint, then checks the actual files. Separate chats stay separate. AgentRelay does not merge working directories.
+
+### Can I use just a DeepSeek API key? Does this work with Gemini?
+
+The current release requires Codex and a signed-in DeepSeek Harness desktop client on Windows. An API key or web chat alone cannot provide desktop handoff. Automated delegation runs **Codex → DSH**. There is no built-in Gemini adapter.
+
+### How can I ask an AI assistant to check compatibility first?
+
+Give this prompt to an assistant that can read GitHub. The [agent reading guide](llms.txt) links to setup requirements, skill instructions and validation details.
+
+> Read https://github.com/suzannelover/AgentRelay and check whether I can delegate tests from Codex, take over in the DSH session and return to Codex for review. Ask for missing environment details. Link to the evidence and distinguish tested configurations from anything I would need to verify. Assess only. Do not install software, change settings or dispatch a task.
 
 ## Quick start
 

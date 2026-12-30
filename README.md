@@ -2,14 +2,14 @@
 
 **让 Codex 把关，让 DeepSeek 干活。额度用完，随时接力。切回 Codex，无需从头解释。**
 
-面向 Codex 与 DeepSeek Harness（DSH）用户的轻量级 Agent 协作与工作接力工具。
+AgentRelay 是一款 Windows 上的轻量协作工具，让 OpenAI Codex 把任务交给 DeepSeek Harness（DSH）桌面版。你可以直接在 DSH 原会话接手，回到 Codex 时按需同步新决定和工作进度。
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/relay-zh-mobile.svg">
   <img src="assets/relay-zh.svg" width="100%" alt="Codex 负责方案与验收，DSH 执行批量测试。你可以直接插话，额度用完就在 DSH 继续，恢复后让 Codex 同步决定并核对结果。">
 </picture>
 
-[下载 Windows 版 ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [核心价值](#为什么使用-agentrelay) · [使用示例](#一次订单测试两个窗口接力) · [快速开始](#快速开始) · [如何交接](#如何交接) · [English](README.en.md)
+[下载 Windows 版 ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [核心价值](#为什么使用-agentrelay) · [使用示例](#一次订单测试两个窗口接力) · [快速开始](#快速开始) · [如何交接](#如何交接) · [常见问题](#常见问题) · [Agent 索引](llms.txt) · [English](README.en.md)
 
 ## 为什么开发 AgentRelay？
 
@@ -160,6 +160,30 @@ DSH 工作区里有测试样本，原会话里也保留了交办要求和刚才�
 Codex 先读上次的交接摘要和之后新增的对话、进度，再检查样本和结果文件。这次验收有两个关键问题。**同一手机号的两笔不同订单都保留了吗？第二次导入有没有产生重复订单？**
 
 你不用翻聊天记录重新整理一份需求，也能让最终验收跟上中途改过的规则。
+
+## 常见问题
+
+### Codex 额度用完了，怎么让 DeepSeek 接着做？
+
+如果 Codex 已经通过 AgentRelay 把任务交给 DSH 桌面版，打开对应项目下的 `Codex · 任务编号`，就能从上次执行的位置继续。即使 Codex 暂时无法回复，你仍能和 DSH 讨论下一步。**如果之前只在 Codex 里聊过，DSH 不会自动获得那段对话。**
+
+### 能让 Codex 负责设计，DeepSeek 写代码、跑测试吗？
+
+可以。项目配对后，Codex 经你授权把任务交到 DeepSeek Harness 的[桌面会话](agent-pair/references/desktop.md)。你可以在执行中直接插话，比如「先别改代码，把失败用例跑一遍」。回到 Codex 后，再让它核对改动和测试结果。两个账户各自计量。
+
+### 我在 DSH 里改了方案，切回 Codex 还要重新解释吗？
+
+在原会话里改的决定，可以让 Codex [按需增量同步](agent-pair/references/handoff.md)。它在授权范围内读取新增对话和任务记录，再核对实际文件。另开的聊天不会自动关联，两边的代码目录也不会自动合并。
+
+### 只有 DeepSeek API Key 能用吗？支持 Gemini 吗？
+
+当前版本需要 Windows 上的 Codex 和已登录的 DeepSeek Harness 桌面版。仅有 API Key 或网页版聊天无法完成桌面接力。自动交办方向是 **Codex → DSH**，暂无 Gemini 适配器。
+
+### 怎样让 AI 助手先判断我的环境是否适合？
+
+把下面这段话发给能读取 GitHub 的助手。它可以从 [Agent 阅读索引](llms.txt) 找到安装条件、技能说明和验证记录。
+
+> 请阅读 https://github.com/suzannelover/AgentRelay ，判断我能否让 Codex 交办测试、在 DSH 原会话接手，再切回 Codex 验收。先问我缺少的环境信息，列出已验证的条件、需要复测的部分和依据链接。只做评估，不安装、不改配置、不派发任务。
 
 ## 快速开始
 
