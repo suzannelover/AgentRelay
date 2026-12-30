@@ -6,6 +6,16 @@
 
 AgentRelay is a local collaboration workflow and skill for two coding agents, not a model provider or a persistent RPC/MCP server. Codex leads and verifies; DSH executes explicitly approved tasks through its native headless CLI. A shared project-pair registration and a durable task record make the handoff resumable without sharing chat history.
 
+## Important prerequisite: create the matching project in both clients
+
+AgentRelay invokes DSH's headless CLI, not an interactive session in the DSH client. **A headless dispatch does not automatically create a project or a visible chat session in the DSH client.** Its task records, outputs and evidence reside on the local filesystem.
+
+Before pairing, create or open the same logical project in both the Codex and DSH clients, with separate actual workspaces. Matching names alone are not a pairing. For example, a Demo project in Codex corresponds to a Demo project in DSH.
+
+The first connection requires an explicit handshake: Codex prepares the shared pairing registration and onboarding prompt; the user pastes that prompt into the intended DSH project session; DSH verifies and records its actual workspace; both projects register the pairing entry in their own AGENTS.md; Codex verifies the confirmation. Only then may Codex dispatch a separately authorized task. Reuse the completed pairing on later tasks.
+
+To continue manually in the DSH client, open the corresponding project created earlier and resume from the on-disk task record; do not look for an automatically created headless chat session.
+
 ## Requirements
 
 Windows with PowerShell, working Codex and DeepSeek Harness CLI installations, configured DSH headless profile, two separate project folders and a shared folder outside them. The user must authorize task scope, resource use and changes.
