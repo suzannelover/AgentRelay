@@ -1,125 +1,120 @@
 # AgentRelay
 
-**Project-scoped collaboration and resumable handoffs between Codex and DeepSeek Harness (DSH).**
+[简体中文](README.md) · [Quick start](#quick-start) · [Task record template](examples/task-record.md) · [Skill](agent-pair/SKILL.md)
 
-[简体中文](README.md)
+**Delegate from Codex, take over in DeepSeek Harness (DSH), and bring the latest decisions back to Codex.**
 
-AgentRelay is a lightweight local collaboration protocol and skill workflow. It pairs separate workspaces for the same logical project, dispatches approved work using DSH's native headless CLI, and preserves progress in durable task records. It is not a model provider, persistent RPC/MCP server, or chat synchronization service.
+Suppose Codex hands a test to DSH. Halfway through, you cancel plan A in DSH, switch to plan B, and ask for one more check. The next morning you tell Codex to pick up where you left off. AgentRelay helps Codex recover that change of direction before it resumes work.
 
-## Core design
+> [!IMPORTANT]
+> **This repository ships the v2 base workflow.** You can pair projects, dispatch work through the headless DSH CLI, and resume from task records. The **full v2.3 workflow** described below has been tested locally. The desktop plugin, `desktop.py` and `handoff.py` are not included in this repository. Installing the public skill alone does not enable desktop takeover or incremental conversation sync.
 
-| Mechanism | Behavior |
-| --- | --- |
-| Either side initiates pairing | Codex or DSH can initiate the initial handshake. Each project pair has its own shared directory. |
-| Switchable task leadership | Codex leads by default. The user can let DSH take over independently and hand leadership back to Codex later. |
-| One-way automatic invocation | Codex → DSH headless CLI only. DSH does not invoke or launch Codex through this mechanism. |
-| Durable handoff | The DSH project maintains task records with authorization, goals, progress, evidence, blockers and next steps. No shared chat memory is required. |
-| Authorization boundaries | Pairing alone does not authorize work or model calls. A task approval carries across agents within its scope; new scope, cost or runtime permissions require separate approval. |
+## Which workflow is available?
 
-Switching leadership is user-triggered, not automatic failover. The goal is to reduce repeated exploration, manual relay and maintenance overhead, not to guarantee quota savings on every task.
+| Capability | v2 in this repository | Full v2.3 local build |
+| --- | --- | --- |
+| Start pairing from Codex or DSH | Yes | Yes, reuses v2 registration |
+| Approved dispatch from Codex to DSH | Separate headless process | Desktop project by default, headless path retained |
+| Find a task in DSH | Locate its record by task ID | Open `Codex · <task-id>` in the project sidebar |
+| Change direction | Resume from the record after the worker stops | Steer a running turn or continue in the same conversation |
+| Return to Codex | Read the record and verify artifacts | Also review new messages, execution state, and the previous handoff brief |
+| Automatic calls from DSH to Codex | No | No |
 
-## Prerequisite: create matching projects in both clients
+The project is called **AgentRelay**. Invoke the skill as `$agent-pair`. You decide which client leads each phase. Automated dispatch currently runs in one direction, **Codex → DSH**.
 
-Create or open the same logical project in both clients, with separate actual workspaces. Names need not match; names alone do not prove pairing. Each pair requires an independent shared directory outside both workspaces, not reused by another pair.
+## Quick start
 
-On first use, whichever agent initiates must ask the user to specify a communication directory and may recommend a suitable path. For example:
+These steps apply to **v2 in this repository**. Start with Windows, PowerShell, Codex, and the DSH CLI with a working `headless` profile. Check authentication for that profile separately, even if you are signed in to the desktop app. Model calls may consume account credits.
 
-| Purpose | Example path |
-| --- | --- |
-| Codex workspace | `D:\Projects\Codex-Demo` |
-| DSH workspace | `D:\Projects\DSH-Demo` |
-| Recommended shared directory | `D:\AgentRelay-Shared\Demo` |
-
-These are examples, not mandatory paths. Verify that the shared directory is neither identical to, inside, nor a parent of either workspace, is accessible from both sides, and is not assigned to another pair. Create or reuse it only after the user approves the location and planned changes. Do not overwrite unrelated existing contents. The receiving agent verifies the same address rather than selecting another directory.
-
-**Codex starts an independent DSH headless process, not an interactive session in the DSH client.** This does not create a visible project or chat, or automatically refresh an existing conversation. Outputs and task records remain on the filesystem. Create the corresponding DSH project in advance for manual continuation.
-
-## Installation and prerequisites
-
-The provided launcher targets Windows and PowerShell. Install and configure Codex and the DeepSeek Harness CLI, including the DSH headless profile, separately. Both agents need access to the shared directory. No additional HTTP/MCP server is required.
-
-1. Clone this repository or download and extract its ZIP.
+### 1. Install the skill
 
 ```powershell
 git clone https://github.com/suzannelover/AgentRelay.git
 Set-Location AgentRelay
-```
-
-2. Copy `agent-pair/` into the Codex user skills directory. The internal skill name and record paths remain unchanged for compatibility. Check and back up an existing installation rather than overwriting it.
-
-```powershell
-$src = (Resolve-Path -LiteralPath ".\agent-pair").Path
-$dst = Join-Path $env:USERPROFILE ".codex\skills\agent-pair"
+$src = (Resolve-Path -LiteralPath '.\agent-pair').Path
+$dst = Join-Path $HOME '.codex\skills\agent-pair'
 if (Test-Path -LiteralPath $dst) { throw "Already installed: $dst" }
 New-Item -ItemType Directory -Force -Path (Split-Path $dst -Parent) | Out-Null
 Copy-Item -LiteralPath $src -Destination $dst -Recurse
+Get-Command dsh
 ```
 
-3. Use the same `SKILL.md` on the DSH side. If your DSH version supports user skills, check its actual skills directory before copying the same skill. If the skill is unavailable, the onboarding prompt can guide project registration. Reopen the corresponding project sessions. In Codex, invoke `$agent-pair`; in DSH, request pairing in natural language.
-4. Check `Get-Command dsh` and `dsh --profile headless --help`. These checks establish command availability, not a successful model invocation. Separately authorize a minimal task for live execution validation.
+Compare and back up an existing installation before replacing it. If your DSH version supports user skills, copy the same directory into its configured skills location. Otherwise, use the pairing prompt in step 2 to register the project. Reopen the project sessions. Finding the `dsh` executable only confirms command discovery. Use a separately approved task with synthetic inputs for a first live test.
 
-## Quick start
+### 2. Pair two projects
 
-### 1. Either agent can initiate the handshake
+Open separate workspaces for the same project in each client. Pick a shared directory accessible to both clients and dedicated to this pair. Keep all three directories separate, with none nested inside another.
 
-In either project's session, ask:
+| Location | Example | Contents |
+| --- | --- | --- |
+| Codex project | `D:\Projects\Demo-Codex` | Plan, approval evidence and dispatch records |
+| DSH project | `D:\Projects\Demo-DSH` | Task records, test results and other artifacts |
+| Shared directory | `D:\AgentRelay-Shared\Demo` | Project registration in `pair.json` |
 
-> Use AgentRelay (agent-pair) to pair this project with the corresponding project in the other agent. Identify this workspace, propose an independent shared directory and the files to update, then generate the peer onboarding prompt after my approval.
+Ask either client to start the handshake.
 
-The initiating agent checks paths and roles, asks the user to specify a shared directory (and may recommend one), obtains approval, creates `pair.json` with the unique pair ID, workspaces, initiator and pending state, and provides a prompt for the other agent. Paste it into the intended peer project's session. The receiving agent checks the pair ID and paths, registers its `AGENTS.md` entry, records its actual workspace and confirms the shared registration. Return to the initiating agent and say the peer has joined; it reads back the confirmation and registers its own `AGENTS.md`.
+> Use AgentRelay (agent-pair) to pair this project with its counterpart in the other client. Check the workspace roots, suggest a shared directory, and tell me which files will change. Wait for my approval before generating the pairing prompt.
 
-Either side can initiate; the initiator does not determine the leader. Codex is the default leader. Reuse an already verified pairing when the paths match. The file handshake does not prove a live connection or authorize a model invocation.
+After approval, the initiating client creates a pending `pair.json`. Paste the generated prompt into the other project's session. That client checks the paths, registers the project in `AGENTS.md`, and confirms the pair. Return to the first client and say “Pairing complete.” It verifies the registration and saves its own project entry. Reuse the pair when the ID and paths match.
 
-### 2. Codex leads and dispatches approved work
+Pairing associates workspaces. It does not copy code, mirror directories, share accounts, or authorize model calls.
 
-Codex scopes the task, inputs, write locations, model/account label, costs, risks and acceptance criteria. After explicit approval, it starts DSH from the registered workspace using the native headless CLI. DSH uses the same approved task scope.
+### 3. Delegate a verifiable task
 
-```powershell
-# Replace example paths with the real approved locations.
-Set-Location -LiteralPath "C:\Projects\DSH-Demo"
-& "$env:USERPROFILE\.codex\skills\agent-pair\scripts\launch-worker.ps1" `
-  -PromptPath "C:\Projects\Codex-Demo\handoff\task-001.md" `
-  -Workspace "C:\Projects\DSH-Demo" `
-  -PermissionMode workspace-write
+Give Codex the inputs, scope and acceptance criteria.
+
+> Delegate demo-check to DSH. Read only samples/demo.csv in the DSH workspace. Count the data rows, write the result to results/count.txt, and track progress in agent-pair/tasks/demo-check.md. Leave the input unchanged. Explain the account, cost, permissions and verification plan. Wait for my approval before starting.
+
+After approval, Codex runs the [PowerShell launcher](agent-pair/scripts/launch-worker.ps1) from the registered DSH root. The default is `workspace-write`. DSH runs in a separate process and records the goal, approved scope, progress, evidence, blockers and next steps in `agent-pair/tasks/<task-id>.md`. Start with the [task record template](examples/task-record.md).
+
+### 4. Switch clients
+
+- **In DSH**, first confirm that the headless worker has stopped. Ask “Resume demo-check from its task record. Preserve completed results and append new decisions and progress to the same record.”
+- **Back in Codex**, ask “Continue demo-check. Read the latest record, independently check the input row count and output file, then tell me what remains.”
+
+The base workflow relies on files. Add decisions made only in chat to the record before switching. Headless permission prompts do not automatically appear in the desktop app. If blocked, record the stopping point and check the worker state before resuming.
+
+## How takeover works in the full v2.3 build
+
+The local v2.2 build added desktop conversations. Local v2.3 adds on-demand incremental sync for the same conversation.
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant C as Codex
+    participant D as DSH desktop project
+    participant R as Local history and task record
+    U->>C: Approve dispatch and follow-up scope
+    C->>D: Create a task conversation in the paired project
+    U->>D: Cancel A in flight and switch to B
+    D->>R: Save messages, progress and artifact paths
+    U->>D: Request another check in the same conversation
+    D->>R: Update history and task record
+    U->>C: Resume yesterday's test
+    C->>R: Read unreviewed changes for this task
+    R-->>C: New messages, status and record changes
+    C->>C: Verify artifacts and save brief and cursor
+    C-->>U: Report current decision, evidence and next step
 ```
 
-The launcher checks the working directory, reads the UTF-8 prompt and calls `dsh --profile headless`. Each run is an independent process, with `workspace-write` as the default. Do not automatically elevate permissions or launch a task twice under the same approval.
+**Desktop dispatch.** A local plugin receives approved tasks through files without opening a network port. Each new task gets a regular desktop conversation using the signed-in DeepSeek account. The plugin submits only the initial message. You continue directly in DSH. The original dispatch receipt covers only that first turn.
 
-### 3. Record progress and evidence
+**On-demand sync.** When resuming, Codex checks the current project's pairing markers and silently skips unrelated work. Within the approved scope, `handoff.py read` returns the previous brief, new user text, visible replies, turn status and task record changes in pages. It does not poll in the background or send messages to DSH. Unrelated conversations, hidden reasoning and attachment bodies are excluded.
 
-DSH maintains a durable record in its workspace at `agent-pair/tasks/<task-id>.md`. See the [task record template](examples/task-record.md). The record captures authorization, scope, progress, evidence, blockers and next steps. Update it at milestones and before exit. Codex reads the record and independently verifies artifacts in proportion to task risk. An exit code is not acceptance.
+**Review before advancing.** Codex checks changes of direction and actual files, then uses `ack` to save a cumulative brief and cursor. It reads again until caught up. State lives under `.agent-pair/<pair-id>/handoff-v23/<task-id>.json` in the Codex project. Unacknowledged content remains available after interruptions. Resolve rewritten history, project mismatches or possible concurrent writes before continuing affected work.
 
-### 4. DSH takes the lead; Codex resumes later
+## Validation and other agents
 
-If Codex runs out of quota:
+- The **public Windows launcher** was tested with a simulated DSH command for working directory, arguments and default permissions. Verify CLI compatibility and authentication in your own environment.
+- The **full local build** was tested on Windows with DSH Desktop `0.3.0-rc.2`. Live testing covered desktop dispatch, switching from A to B during execution, and a follow-up in the same conversation. Offline replay of that history recovered a chat-only marker. A subsequent read returned zero new events and retained the brief. The same 28 automated tests passed on both installations. The reader depends on the DSH v4 log format and Python `zstandard`. Retest after client upgrades.
+- **Gemini / Google Antigravity** has no built-in adapter. [Antigravity CLI](https://antigravity.google/docs/cli/headless/) can resume a conversation by ID. You can reuse the task record template manually. Automated Codex–Gemini or Gemini–DSH workflows require client-specific project mapping, dispatch, session recovery, permission handling and progress tracking. Renaming an agent will not enable these features.
 
-1. Confirm the previous headless worker has stopped; avoid duplicate concurrent edits.
-2. Open the already paired DSH client project and ask it to resume task-001 from the task record. It continues within the original authorization. The user may also explicitly authorize new work and let DSH lead independently.
-3. DSH updates the record with new progress, artifacts, evidence, blockers and next steps.
-4. When Codex becomes available, ask it in the corresponding Codex project to read the task-001 record, verify the latest artifacts and resume leadership.
+## Permissions and privacy
 
-DSH never launches Codex in reverse or automatically updates its chat. For new work, leave a discoverable task record in the DSH workspace before handoff. Changing leadership does not expand authorization.
-
-## Permission and failure boundaries
-
-Headless permission prompts are not automatically forwarded to either interactive client. If blocked, record the operation, path, reason and checkpoint; ask the user to decide which interactive session should reattempt it and handle the runtime approval. Do not bypass permission checks. Keep source artifacts in their own workspaces, do not write into the other workspace without authorization, and do not put credentials in shared records. Confirm the previous process has stopped and verify artifacts before resuming, because records can become stale.
-
-AgentRelay is not a security sandbox, automatic process monitor, real-time bidirectional chat or shared model-quota system.
-
-## Repository layout
-
-- `agent-pair/`: AgentRelay's active skill and Windows launcher.
-- examples/: generic task record template.
-
-Historical protocol material in this repository is not required for the daily AgentRelay workflow; do not install or run it for new pairings.
-
-## Validation and limits
-
-- The Windows launcher has been verified with an isolated mock DSH command for cwd, arguments and default permissions.
-- Two-sided handshake initiation and user-triggered leadership handoff are workflow conventions; this is not evidence that both directions have completed live end-to-end tests on this release.
-- No claim of universal Codex/DSH version compatibility or security audit. Revalidate with a minimal explicitly approved task after CLI upgrades.
-- No actual business records, media, models, account credentials or business authorizations are included.
+- Agree on the scope of pairing, dispatch and subsequent conversation access. Before dispatch, identify the model and account, possible costs, allowed paths, follow-up access and acceptance criteria. Switching clients does not expand approval.
+- Submit once per approved launch. Check status before acting on a timeout. Verify artifacts independently of exit codes or completion messages.
+- Restrict the shared and plugin directories to trusted users. Keep credentials, approval text, private conversations, local handoff summaries and real project data out of public repositories.
 
 ## License
 
-The repository is publicly viewable and downloadable, but currently has no explicit open-source license. Rights to use, modify or redistribute the code depend on the repository owner's permission.
+This repository does not include an explicit open-source license. Use, modification and redistribution are subject to permission from the repository owner.
