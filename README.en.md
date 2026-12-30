@@ -1,21 +1,133 @@
 # AgentRelay v2.3.1
 
-**Codex leads. DeepSeek runs the tasks. Hit your limit? Keep working in DSH and come back without starting over.**
+**Codex leads. DeepSeek executes. Switch when you hit a limit. Pick up where you left off.**
+
+A lightweight tool for sharing work and handing projects back and forth between Codex and DeepSeek Harness (DSH).
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/relay-en-mobile.svg">
   <img src="assets/relay-en.svg" width="100%" alt="Codex delegates batch tests to DSH. Steer the task or take over when Codex hits its limit. Return to Codex to sync decisions and review results.">
 </picture>
 
-[Download Windows ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [Quick start](#quick-start) · [How handoff works](#how-handoff-works) · [简体中文](README.md)
+[Download Windows ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [Why AgentRelay](#why-use-agentrelay) · [Example](#one-task-two-switches-no-second-briefing) · [Quick start](#quick-start) · [How handoff works](#how-handoff-works) · [简体中文](README.md)
 
-If you rely on **Codex to lead a project** and regularly use **DeepSeek Harness (DSH)**, you may know this trade-off.
+## Why we built AgentRelay
 
-On ChatGPT Plus, you can hit your five-hour Codex limit halfway through a test run. You could move the whole project to DSH, but you still want Codex to weigh design decisions and review the result.
+If you use both **Codex and DeepSeek Harness (DSH)**, you might recognize yourself here.
 
-Keep both windows open and you become the messenger. First you explain the plan to DSH. Later you tell Codex what changed, why it changed and where the results went. Miss one decision and the next review can send you back to square one.
+- You count on Codex for planning, architecture, difficult debugging and the quality of the final result.
+- You may be on ChatGPT Plus and often hit your five-hour Codex limit halfway through a project.
+- For your workload, DSH is an affordable way to handle much of the day-to-day work.
+- When you hand an entire complex project to DSH, you sometimes miss the judgment you rely on Codex for.
+- You want to use both tools without spending your day copying messages, explaining decisions and keeping two conversations in sync.
 
-**AgentRelay pairs the two workspaces for one project.** Plan the work and agree on acceptance criteria in Codex. Once you approve a task, it appears as a conversation in the right DSH project. Step in whenever you want. When you return to Codex, it can catch up on the authorized conversation, check the artifacts and take the lead again.
+**You already have two capable AI assistants. What's missing is a practical way for them to work together.**
+
+Three moments made us want a better workflow.
+
+**You run out of Codex usage just when you need its judgment.** After dozens of test runs, pages of logs and a batch of routine edits, you're ready to ask Codex about the remaining failures and whether to ship. That's when you hit your limit.
+
+**The limit can wait. The project can't.** Switch to DSH and you have to explain why you chose this design, what must stay untouched and where you got stuck. A few hours later, you're briefing Codex on everything that happened in DSH. You've become the messenger between your two agents.
+
+**Both agents are making progress, but they're following different decisions.** Codex proposed plan A. You and DSH found a problem and switched to plan B. Back in Codex, the review still assumes plan A and risks undoing the fix.
+
+We built AgentRelay so you can spend more time deciding what to do next and less time explaining what just happened.
+
+## Why use AgentRelay?
+
+| What matters | What changes |
+| --- | --- |
+| **Make your Codex usage go further** | Delegate suitable execution work to DSH and keep more of your Codex budget for key decisions and quality review. |
+| **Keep working when you hit a limit** | Open the existing DSH conversation and pick up the task with its execution history already there. |
+| **Stop repeating the project brief** | Task delegation and on-demand incremental sync reduce the explanations needed each time you switch. |
+| **Keep decisions and deliverables aligned** | Review recent discussions, changes of plan and actual outputs before resuming. Avoid rework and conflicting edits. |
+| **Step in or take over at any time** | Open the native DSH conversation to check progress, steer a running task or lead the next phase yourself. |
+| **Keep your existing setup** | Use the same accounts, projects and clients without deploying a separate collaboration server. |
+
+## One project, two agents, three ways to work
+
+### 1. Codex leads and DSH executes
+
+Start in Codex as usual. Discuss the requirements and architecture, break the work into tasks, agree on acceptance criteria and decide together what to delegate.
+
+```mermaid
+flowchart LR
+    C["Codex plans<br/>Design and scope"]
+    C -->|You approve| D["DSH executes<br/>Code, test, debug"]
+    D -->|Results and evidence| R["Codex reviews<br/>Verify outputs"]
+    style C fill:#dbeafe,stroke:#2563eb,color:#172554
+    style D fill:#dcfce7,stroke:#059669,color:#14532d
+    style R fill:#dbeafe,stroke:#2563eb,color:#172554
+```
+
+For example, let DSH run a test suite and collect failing cases. Ask Codex to investigate the failures and decide whether the design needs to change. That division of work can stretch your Codex usage further.
+
+### 2. Hit your Codex limit? Take the lead in DSH
+
+**Desktop tasks appear as native conversations in the corresponding DSH project.** Expand the project and open `Codex · <task-id>` just as you would any other conversation.
+
+```mermaid
+flowchart LR
+    A["DSH is running the task"] --> B["Codex limit reached"]
+    B --> C["Open the same DSH chat"]
+    C --> D["Lead the next phase in DSH"]
+    style B fill:#ffedd5,stroke:#ea580c,color:#7c2d12
+    style C fill:#dcfce7,stroke:#059669,color:#14532d
+    style D fill:#dcfce7,stroke:#059669,color:#14532d
+```
+
+DSH already has the brief it received, the steps it took and the results it produced. Continue the task, change the approach based on what you learned, discuss new requirements or start the next phase.
+
+**The handoff starts with the first assignment.** Even if Codex can no longer reply, you don't have to wait for it to write a handoff note.
+
+### 3. When your limit resets, bring Codex back up to speed
+
+You might have spent hours in DSH, worked through dozens of messages, ruled out one approach and uncovered another issue. Return to the same Codex project and ask in plain language.
+
+> I'm back. Let's pick up the project. First, check what DSH and I have done since we last spoke.
+
+```mermaid
+flowchart LR
+    A["Return to Codex"] --> B["Sync on demand<br/>Chats and decisions"]
+    B --> C["Verify progress and outputs"]
+    C --> D["Codex leads again<br/>Plan the next step"]
+    style B fill:#dcfce7,stroke:#059669,color:#14532d
+    style C fill:#dbeafe,stroke:#2563eb,color:#172554
+    style D fill:#dbeafe,stroke:#2563eb,color:#172554
+```
+
+Within the scope you approved, Codex picks up from the last reviewed position and checks the task record and actual files to answer three questions.
+
+- **What changed?** What did you discuss with DSH? Which decisions did you revise or cancel?
+- **Where does the work stand?** What was completed, which files were delivered and what has been verified?
+- **What's next?** Which problems remain open and where should work resume?
+
+Even a new Codex conversation in the same project can use the saved handoff brief. You don't have to turn dozens of chat messages into a project report.
+
+## Step into the conversation whenever you want
+
+**You can switch long before you hit a limit.** Each agent keeps its own client, project and conversation. If DSH is heading in the wrong direction, steer it directly in the original chat.
+
+> Hold on. Pause this approach and test the alternative we just discussed.
+
+You can correct a single step or stay in DSH for the next few hours. Even if a key decision only appeared in chat, Codex can pick it up during the next authorized sync.
+
+**You decide when to step in and who leads the next phase.**
+
+## Lightweight by design
+
+Keep using Codex and DSH the way you already do.
+
+| Area | What you can skip |
+| --- | --- |
+| Infrastructure | No additional server, message broker or database service to deploy. |
+| Accounts | Reuse the clients and accounts you already have. No extra model subscription or API key is needed for AgentRelay. |
+| Daily work | No third chat interface to learn or repeated copying of conversations between clients. |
+| Sync | Local records are read on demand at handoff and when you resume. No ongoing model calls for background sync. Unpaired projects are skipped silently. |
+
+Install the skill, pair the projects and start working together.
+
+> Each account meters its own usage. DSH tasks may consume credits and savings depend on how you divide the work. Sync covers authorized, linked task conversations and records. It does not merge all chats or mirror your code.
 
 ## One task, two switches, no second briefing
 
@@ -46,19 +158,6 @@ The original task, samples and discussion are already in that workspace and conv
 > Pick up order-import. Check what we changed in DSH, verify the results and tell me what's still blocking release.
 
 Codex reads the last handoff brief and the new conversation and progress entries, then checks the samples and output files. The review now asks **whether both orders from the same phone number survived and whether the second import added any duplicates**. The decision you made mid-run becomes part of the review without you having to reconstruct the chat.
-
-## What you save
-
-| What gets expensive | How AgentRelay helps |
-| --- | --- |
-| **Codex usage** | Hand batch tests, log analysis and well-defined edits to DSH. Keep design decisions and quality review in Codex. |
-| **Time spent waiting** | The task opens in a native DSH conversation. Watch, steer or take over at any time, even before you hit a limit. |
-| **Repeated explanations** | Sync each task from the last reviewed position. A new Codex conversation can pick up the brief saved in the project. |
-| **Rework after a decision changes** | Check the latest discussion against the task record and actual files. Pause when the evidence conflicts or another writer may still be active. |
-
-**Keep your existing tools.** Use the Codex and DSH clients you already have and the DeepSeek account signed in to DSH. AgentRelay needs no separate API key, server, database or third chat interface. Conversation sync runs on demand at handoff and when you resume. Unrelated projects stay quiet.
-
-> You decide when to switch. Each account meters its own usage. DSH tasks may consume credits and savings depend on how you divide the work. Sync covers authorized, linked task conversations and records. It does not merge all chats or mirror your code.
 
 ## Quick start
 
