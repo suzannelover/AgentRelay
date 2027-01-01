@@ -1,21 +1,23 @@
-# AgentRelay v2.3.2
+# codex-DSH-bridge v2.3.2
 
 **Codex leads. DeepSeek executes. Switch when you hit a limit. Pick up where you left off.**
 
-AgentRelay is a lightweight Windows tool that lets OpenAI Codex delegate tasks to DeepSeek Harness (DSH) Desktop. Take over in the same DSH conversation, then sync decisions and progress on demand when you return to Codex.
+codex-DSH-bridge is a lightweight Windows tool that lets OpenAI Codex delegate tasks to DeepSeek Harness (DSH) Desktop. Take over in the same DSH conversation, then sync decisions and progress on demand when you return to Codex.
+
+Use [suzannelover/codex-DSH-bridge](https://github.com/suzannelover/codex-DSH-bridge) for this project. The installed skill is named `agent-pair`.
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/relay-en-mobile.svg">
   <img src="assets/relay-en.svg" width="100%" alt="Codex delegates batch tests to DSH. Steer the task or take over when Codex hits its limit. Return to Codex to sync decisions and review results.">
 </picture>
 
-[Download Windows ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [Why AgentRelay](#why-use-agentrelay) · [Example](#one-task-two-switches-no-second-briefing) · [Quick start](#quick-start) · [How handoff works](#how-handoff-works) · [FAQ](#faq) · [Agent guide](llms.txt) · [简体中文](README.md)
+[Download Windows ZIP](https://github.com/suzannelover/codex-DSH-bridge/archive/refs/heads/main.zip) · [Why codex-DSH-bridge](#why-use-codex-dsh-bridge) · [Example](#one-task-two-switches-no-second-briefing) · [Quick start](#quick-start) · [How handoff works](#how-handoff-works) · [FAQ](#faq) · [Agent guide](llms.txt) · [简体中文](README.md)
 
-**Ask your local agent to set up AgentRelay** · [Setup guide](AGENTS.md) · [Capabilities and compatibility](agentrelay.json)
+**Ask your local agent to set up codex-DSH-bridge** · [Setup guide](AGENTS.md) · [Capabilities and compatibility](agentrelay.json)
 
-> https://github.com/suzannelover/AgentRelay — Check whether this Windows PC is compatible. Explain any changes before installing. Once approved, install and configure AgentRelay, then run the local checks. Leave project pairing and live tasks for separate approval.
+> https://github.com/suzannelover/codex-DSH-bridge — Check whether this Windows PC is compatible. Explain any changes before installing. Once approved, install and configure codex-DSH-bridge, then run the local checks. Leave project pairing and live tasks for separate approval.
 
-## Why we built AgentRelay
+## Why we built codex-DSH-bridge
 
 If you use both **Codex and DeepSeek Harness (DSH)**, you might recognize yourself here.
 
@@ -35,9 +37,9 @@ Three moments made us want a better workflow.
 
 **Both agents are making progress, but they're following different decisions.** Codex proposed plan A. You and DSH found a problem and switched to plan B. Back in Codex, the review still assumes plan A and risks undoing the fix.
 
-We built AgentRelay so you can spend more time deciding what to do next and less time explaining what just happened.
+We built codex-DSH-bridge so you can spend more time deciding what to do next and less time explaining what just happened.
 
-## Why use AgentRelay?
+## Why use codex-DSH-bridge?
 
 | What matters | What changes |
 | --- | --- |
@@ -125,7 +127,7 @@ Keep using Codex and DSH the way you already do.
 | Area | What you can skip |
 | --- | --- |
 | Infrastructure | No additional server, message broker or database service to deploy. |
-| Accounts | Reuse the clients and accounts you already have. No extra model subscription or API key is needed for AgentRelay. |
+| Accounts | Reuse the clients and accounts you already have. No extra model subscription or API key is needed for codex-DSH-bridge. |
 | Daily work | No third chat interface to learn or repeated copying of conversations between clients. |
 | Sync | Local records are read on demand at handoff and when you resume. No ongoing model calls for background sync. Unpaired projects are skipped silently. |
 
@@ -167,7 +169,7 @@ Codex reads the last handoff brief and the new conversation and progress entries
 
 ### How can I keep working with DeepSeek when I hit my Codex usage limit?
 
-If Codex already delegated the task through AgentRelay, open `Codex · <task-id>` in the paired DeepSeek Harness desktop project. Continue from the work already in that conversation, even while Codex is unavailable. **DSH cannot recover a conversation that only took place in Codex.**
+If Codex already delegated the task through codex-DSH-bridge, open `Codex · <task-id>` in the paired DeepSeek Harness desktop project. Continue from the work already in that conversation, even while Codex is unavailable. **DSH cannot recover a conversation that only took place in Codex.**
 
 ### Can Codex plan and review while DeepSeek writes code and runs tests?
 
@@ -175,7 +177,7 @@ Yes. Once you pair the projects and approve the task, Codex delegates it to a [n
 
 ### How does Codex catch up if I change the plan in DSH?
 
-Ask Codex to [sync the linked session on demand](agent-pair/references/handoff.md). Within the scope you approved, it reads new messages and task updates since the last checkpoint, then checks the actual files. Separate chats stay separate. AgentRelay does not merge working directories.
+Ask Codex to [sync the linked session on demand](agent-pair/references/handoff.md). Within the scope you approved, it reads new messages and task updates since the last checkpoint, then checks the actual files. Separate chats stay separate. codex-DSH-bridge does not merge working directories.
 
 ### Can I use just a DeepSeek API key? Does this work with Gemini?
 
@@ -185,7 +187,7 @@ The current release requires Codex and a signed-in DeepSeek Harness desktop clie
 
 Give this prompt to an assistant that can read GitHub. The [agent reading guide](llms.txt) links to setup requirements, skill instructions and validation details.
 
-> Read https://github.com/suzannelover/AgentRelay and check whether I can delegate tests from Codex, take over in the DSH session and return to Codex for review. Ask for missing environment details. Link to the evidence and distinguish tested configurations from anything I would need to verify. Assess only. Do not install software, change settings or dispatch a task.
+> Read https://github.com/suzannelover/codex-DSH-bridge and check whether I can delegate tests from Codex, take over in the DSH session and return to Codex for review. Ask for missing environment details. Link to the evidence and distinguish tested configurations from anything I would need to verify. Assess only. Do not install software, change settings or dispatch a task.
 
 ## Quick start
 
@@ -222,11 +224,11 @@ Open separate workspaces for the same project in each client. Pick a shared dire
 | --- | --- | --- |
 | Codex project | `D:\Projects\Demo-Codex` | Plan, approval evidence and dispatch records |
 | DSH project | `D:\Projects\Demo-DSH` | Task records, test results and other artifacts |
-| Shared directory | `D:\AgentRelay-Shared\Demo` | Project registration in `pair.json` |
+| Shared directory | `D:\codex-DSH-bridge-Shared\Demo` | Project registration in `pair.json` |
 
 Ask either client to start the handshake.
 
-> Use AgentRelay (agent-pair) to pair this project with its counterpart in the other client. Check the workspace roots, suggest a shared directory, and tell me which files will change. Wait for my approval before generating the pairing prompt.
+> Use codex-DSH-bridge (agent-pair) to pair this project with its counterpart in the other client. Check the workspace roots, suggest a shared directory, and tell me which files will change. Wait for my approval before generating the pairing prompt.
 
 After approval, the initiating client creates a pending `pair.json`. Paste the generated prompt into the other project's session. That client checks the paths, registers the project in `AGENTS.md`, and confirms the pair. Return to the first client and say “Pairing complete.” It verifies the registration and saves its own project entry. Reuse the pair when the ID and paths match.
 

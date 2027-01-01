@@ -86,6 +86,22 @@ class AgentSetup(unittest.TestCase):
         with patch.object(relay, "plugin_running"):
             self.inspect("local_ready", "doctor")
 
+    def test_pre_rename_rule_is_still_valid(self):
+        rule = relay.blocks(self.home)[relay.RULES]
+        legacy = rule.replace("## codex-DSH-bridge ·", "## AgentRelay ·", 1)
+        self.assertNotEqual(legacy, rule)
+        with patch.object(relay, "blocks", return_value={**relay.blocks(self.home), relay.RULES: legacy}):
+            relay.install(self.home)
+        before = self.snapshot()
+        relay.verify(self.home)
+        relay.install(self.home)
+        self.assertEqual(self.snapshot(), before)
+        edited = legacy.replace("Agent Pair 续办", "Edited")
+        with self.assertRaises(ValueError):
+            relay.append_block(relay.RULES, edited.encode(), rule)
+        relay.uninstall(self.home)
+        self.assertFalse((self.home / relay.RULES).exists())
+
     def test_existing_231_upgrade_and_rule_preference(self):
         with patch.object(relay, "VERSION", "2.3.1"):
             relay.install(self.home, rule=False)

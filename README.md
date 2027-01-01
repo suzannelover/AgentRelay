@@ -1,21 +1,23 @@
-# AgentRelay v2.3.2
+# codex-DSH-bridge v2.3.2
 
 **让 Codex 把关，让 DeepSeek 干活。额度用完，随时接力。切回 Codex，无需从头解释。**
 
-AgentRelay 是一款 Windows 上的轻量协作工具，让 OpenAI Codex 把任务交给 DeepSeek Harness（DSH）桌面版。你可以直接在 DSH 原会话接手，回到 Codex 时按需同步新决定和工作进度。
+codex-DSH-bridge 是一款 Windows 上的轻量协作工具，让 OpenAI Codex 把任务交给 DeepSeek Harness（DSH）桌面版。你可以直接在 DSH 原会话接手，回到 Codex 时按需同步新决定和工作进度。
+
+本项目的仓库是 [suzannelover/codex-DSH-bridge](https://github.com/suzannelover/codex-DSH-bridge)，安装后的技能名是 `agent-pair`。
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/relay-zh-mobile.svg">
   <img src="assets/relay-zh.svg" width="100%" alt="Codex 负责方案与验收，DSH 执行批量测试。你可以直接插话，额度用完就在 DSH 继续，恢复后让 Codex 同步决定并核对结果。">
 </picture>
 
-[下载 Windows 版 ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip) · [核心价值](#为什么使用-agentrelay) · [使用示例](#一次订单测试两个窗口接力) · [快速开始](#快速开始) · [如何交接](#如何交接) · [常见问题](#常见问题) · [Agent 索引](llms.txt) · [English](README.en.md)
+[下载 Windows 版 ZIP](https://github.com/suzannelover/codex-DSH-bridge/archive/refs/heads/main.zip) · [核心价值](#为什么使用-codex-dsh-bridge) · [使用示例](#一次订单测试两个窗口接力) · [快速开始](#快速开始) · [如何交接](#如何交接) · [常见问题](#常见问题) · [Agent 索引](llms.txt) · [English](README.en.md)
 
 **让本机 Agent 帮你安装** · [安装指南](AGENTS.md) · [能力与兼容性清单](agentrelay.json)
 
-> https://github.com/suzannelover/AgentRelay 请先检查这台电脑能否使用 AgentRelay，说明会改哪些文件。经我确认后安装、配置并自检。项目配对和真实任务另行确认。
+> https://github.com/suzannelover/codex-DSH-bridge 请先检查这台电脑能否使用 codex-DSH-bridge，说明会改哪些文件。经我确认后安装、配置并自检。项目配对和真实任务另行确认。
 
-## 为什么开发 AgentRelay？
+## 为什么开发 codex-DSH-bridge？
 
 如果你和我们一样，同时使用 **Codex 和 DeepSeek Harness（DSH）**，或许你也有这样的感受。
 
@@ -35,9 +37,9 @@ AgentRelay 是一款 Windows 上的轻量协作工具，让 OpenAI Codex 把任�
 
 **两个 Agent 都在推进，依据的却是不同的决定。** Codex 定了方案 A。你和 DSH 在执行中发现问题，改用方案 B。回到 Codex，它还在按 A 验收，甚至可能把刚修好的地方改回去。
 
-我们开发 AgentRelay，就是为了让你把精力放在决定下一步怎么做上，少花时间向两个助手解释上一步发生了什么。
+我们开发 codex-DSH-bridge，就是为了让你把精力放在决定下一步怎么做上，少花时间向两个助手解释上一步发生了什么。
 
-## 为什么使用 AgentRelay？
+## 为什么使用 codex-DSH-bridge？
 
 | 核心价值 | 带来的改变 |
 | --- | --- |
@@ -169,7 +171,7 @@ Codex 先读上次的交接摘要和之后新增的对话、进度，再检查�
 
 ### Codex 额度用完了，怎么让 DeepSeek 接着做？
 
-如果 Codex 已经通过 AgentRelay 把任务交给 DSH 桌面版，打开对应项目下的 `Codex · 任务编号`，就能从上次执行的位置继续。即使 Codex 暂时无法回复，你仍能和 DSH 讨论下一步。**如果之前只在 Codex 里聊过，DSH 不会自动获得那段对话。**
+如果 Codex 已经通过 codex-DSH-bridge 把任务交给 DSH 桌面版，打开对应项目下的 `Codex · 任务编号`，就能从上次执行的位置继续。即使 Codex 暂时无法回复，你仍能和 DSH 讨论下一步。**如果之前只在 Codex 里聊过，DSH 不会自动获得那段对话。**
 
 ### 能让 Codex 负责设计，DeepSeek 写代码、跑测试吗？
 
@@ -187,7 +189,7 @@ Codex 先读上次的交接摘要和之后新增的对话、进度，再检查�
 
 把下面这段话发给能读取 GitHub 的助手。它可以从 [Agent 阅读索引](llms.txt) 找到安装条件、技能说明和验证记录。
 
-> 请阅读 https://github.com/suzannelover/AgentRelay ，判断我能否让 Codex 交办测试、在 DSH 原会话接手，再切回 Codex 验收。先问我缺少的环境信息，列出已验证的条件、需要复测的部分和依据链接。只做评估，不安装、不改配置、不派发任务。
+> 请阅读 https://github.com/suzannelover/codex-DSH-bridge ，判断我能否让 Codex 交办测试、在 DSH 原会话接手，再切回 Codex 验收。先问我缺少的环境信息，列出已验证的条件、需要复测的部分和依据链接。只做评估，不安装、不改配置、不派发任务。
 
 ## 快速开始
 
@@ -224,11 +226,11 @@ Codex 先读上次的交接摘要和之后新增的对话、进度，再检查�
 | --- | --- | --- |
 | Codex 项目 | `D:\Projects\Demo-Codex` | 计划、授权依据和派发记录 |
 | DSH 项目 | `D:\Projects\Demo-DSH` | 任务记录、测试结果及其他产物 |
-| 共享目录 | `D:\AgentRelay-Shared\Demo` | 项目配对登记 `pair.json` |
+| 共享目录 | `D:\codex-DSH-bridge-Shared\Demo` | 项目配对登记 `pair.json` |
 
 在任一端的项目会话里发起配对。
 
-> 请使用 AgentRelay（agent-pair）把当前项目和另一个客户端的对应项目配对。先核对双方根目录，告诉我建议的共享目录和将修改的文件。经我确认后，生成给对方的接入提示。
+> 请使用 codex-DSH-bridge（agent-pair）把当前项目和另一个客户端的对应项目配对。先核对双方根目录，告诉我建议的共享目录和将修改的文件。经我确认后，生成给对方的接入提示。
 
 批准后，发起方创建待确认的 `pair.json`。把生成的提示粘贴到另一端的目标项目，待对方核对路径、登记 `AGENTS.md` 并回写确认后，回到发起方说「已接入」。发起方复核登记并保存本端入口。路径与配对编号吻合时可以复用。
 

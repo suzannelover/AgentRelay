@@ -1,4 +1,4 @@
-# AgentRelay 安装指南 · Agent setup
+# codex-DSH-bridge 安装指南 · Agent setup
 
 用户只发仓库地址时，先说明能解决什么问题并确认意图。若用户要求安装，按以下步骤执行。链接本身不授权修改电脑、启动客户端、调用模型或读取项目。
 A repository link is a starting point. Follow the user's request and permissions. This guide applies to setup only, including when an agent opens the repository locally.
@@ -7,16 +7,16 @@ A repository link is a starting point. Follow the user's request and permissions
 
 ## 1. 确认运行位置 / Check the target
 
-- AgentRelay 让 Codex 交办任务到 DeepSeek Harness (DSH) 的桌面项目。用户可在原会话接手，回到 Codex 按需同步。仅有 API Key、浏览器或 Gemini 无法替代这两个客户端。
+- codex-DSH-bridge 让 Codex 交办任务到 DeepSeek Harness (DSH) 的桌面项目。用户可在原会话接手，回到 Codex 按需同步。仅有 API Key、浏览器或 Gemini 无法替代这两个客户端。
 - Run on the **user's Windows 10/11 PC**, under the same ordinary Windows account as Codex and DSH Desktop. A web-only agent or cloud runner can explain prerequisites, but cannot check or install on a different machine. Do not report a remote sandbox as the user's PC.
 - 首先只读检查系统、可用 Python 和两个客户端。没有本地终端权限时，请用户在目标电脑的本地 Agent 中打开此链接。缺少客户端或解释器时，先说明缺口，按用户意愿协助准备。登录由用户在客户端完成，不索取密钥。
 - Use the default `~/.codex` and `~/.dsh` profiles. Have the user initialize both clients and sign in to DSH Desktop before setup. Only DSH Desktop `0.3.0-rc.2` has been tested. Confirm the user can select `deepseek-flash`. Model access is not checked by local diagnostics.
-- With permission to download, use a fresh local directory outside both projects. Clone the official repository or extract its [complete ZIP](https://github.com/suzannelover/AgentRelay/archive/refs/heads/main.zip). Review the source before running code. Keep the same revision for all steps and uninstall. Never overwrite an existing checkout.
+- With permission to download, use a fresh local directory outside both projects. Clone the official repository or extract its [complete ZIP](https://github.com/suzannelover/codex-DSH-bridge/archive/refs/heads/main.zip). Review the source before running code. Keep the same revision for all steps and uninstall. Never overwrite an existing checkout.
 
 ```powershell
-# If Git is available and AgentRelay is a new destination
-git clone https://github.com/suzannelover/AgentRelay.git AgentRelay
-Set-Location -LiteralPath .\AgentRelay
+# If Git is available and codex-DSH-bridge is a new destination
+git clone https://github.com/suzannelover/codex-DSH-bridge.git codex-DSH-bridge
+Set-Location -LiteralPath .\codex-DSH-bridge
 git rev-parse HEAD
 ```
 

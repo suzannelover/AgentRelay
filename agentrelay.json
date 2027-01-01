@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "name": "AgentRelay",
+  "name": "codex-DSH-bridge",
   "version": "2.3.2",
-  "repository": "https://github.com/suzannelover/AgentRelay",
+  "repository": "https://github.com/suzannelover/codex-DSH-bridge",
   "guide": "AGENTS.md",
   "skill": {
     "name": "agent-pair",

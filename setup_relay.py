@@ -1,4 +1,4 @@
-"""AgentRelay installer. Only fixed files under the current user's home are managed."""
+"""codex-DSH-bridge installer. Only fixed files under the current user's home are managed."""
 import argparse
 from hashlib import sha256
 import importlib
@@ -122,6 +122,10 @@ def append_block(key, old, block):
         check(text.count(first) == text.count(last) == 1 and first in text and last in text,
               "Conflicting markers: " + key)
         existing = text[text.index(first):text.index(last) + len(last)]
+        # Accept the exact pre-rename heading without rewriting an installed rule.
+        if key == RULES:
+            existing = existing.replace("\n## AgentRelay · Agent Pair 续办\n",
+                                        "\n## codex-DSH-bridge · Agent Pair 续办\n", 1)
         check(existing.replace("\n\n", "\n") == block.strip().replace("\n\n", "\n"),
               "Different managed block already exists. Inspect before upgrading: " + key)
         return old, ""
@@ -270,7 +274,7 @@ def install(home, upgrade=False, rule=True):
             final.setdefault(key, value)
     final[META] = json.dumps(meta, indent=2).encode()
     commit(home, current, final)
-    print("Installed AgentRelay v" + VERSION + ". Backups:", vault)
+    print("Installed codex-DSH-bridge v" + VERSION + ". Backups:", vault)
     print("Reopen DSH Desktop and Codex. Then run python setup_relay.py doctor")
 
 
@@ -468,7 +472,7 @@ def show_report(report, as_json):
     if as_json:
         print(json.dumps(report, ensure_ascii=True, separators=(",", ":")))
     else:
-        print("AgentRelay", report["version"], report["command"])
+        print("codex-DSH-bridge", report["version"], report["command"])
         for item in report["checks"]:
             print(item["status"].upper(), item["id"], item.get("version", ""), item["hint"])
         print("Conditional Codex rule:", report["resume_rule"])
@@ -511,7 +515,7 @@ def main():
     check(checked(home, ".dsh/profiles/desktop").is_dir(),
           "Open DSH Desktop once and sign in before installing.")
     info = worker.desktop()
-    print("AgentRelay", VERSION, "/ DSH Desktop", info["version"])
+    print("codex-DSH-bridge", VERSION, "/ DSH Desktop", info["version"])
     if info["version"] != TESTED_DESKTOP:
         print("Warning: desktop integration tested on " + TESTED_DESKTOP + ". Recheck compatibility.")
     dependencies(a.install_deps)
@@ -522,4 +526,4 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except (OSError, ValueError, TypeError, KeyError, ImportError, subprocess.SubprocessError) as exc:
-        sys.exit("AgentRelay: " + str(exc))
+        sys.exit("codex-DSH-bridge: " + str(exc))
